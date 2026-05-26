@@ -1,0 +1,326 @@
+{
+    "train": {
+        "save": 20,
+        "epoch": 20,
+        "batch_size": 1,
+        "accumulate_grad_batches": 8,
+        "seed": 1509,
+        "strategy": {
+            "warmup": 2000,
+            "check": 500
+        },
+        "filename": "{epoch}-{validate_list_loss:.2f}-{validate_acc:.4f}-{validate_corr:.4f}-{validate_auroc:.4f}",
+        "name":"final_logit2", 
+        "logger_path":"/data2/yangziyue/Ion_channel/2025_esmc/logs/"
+    },
+    "augmentation": {
+        "step_points": [
+            -1
+        ],
+        "maskpp":[
+            0.5
+        ],
+        "maskp": [
+            0.15
+        ],
+        "maskpc": [
+            -1
+        ],
+        "crop": [
+            0.3
+        ],
+        "tracks": {
+            "seq_t": 1.0
+        }
+    },
+    "dataset": {
+        "type": "balancedesm3list",
+        "all_for_train":true,
+        "dataset_train_sample": [
+            [
+                100
+            ],
+            [
+                80
+            ]
+        ],
+        "dataset_val_sample": [
+            [
+                100
+            ],
+            [
+                80
+            ]
+        ],
+        "seed": 1509,
+        "tracks": [
+            "seq_t"
+        ],
+        "train_test_ratio": [
+            0.85,
+            0.15
+        ],
+        "pos": [
+            "/data/tyfei/datasets/ion_channel/Interpro_v2/kingdom/Eukaryota1_label.pkl_v2_1125.pkl"
+        ],
+        "neg": [
+            "/data2/tyfei/ionchannel_results/test_datasets/negative2.pkl"
+        ],
+        "test": [
+            "/data2/tyfei/ionchannel_results/test_datasets/tree.pkl"
+        ],
+        "train_list": [
+            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R1_finalscore_addcorr.pkl",
+            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R2_finalscore_addcorr.pkl",
+            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R3_finalscore_addcorr.pkl",
+            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R4_finalscore_addcorr.pkl",
+            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R5_finalscore_addcorr.pkl"
+        ],
+        "train_list_require_mle":[true,true,true,true,true],
+        "val_list": [ 
+            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R1_finalscore_addcorr.pkl",
+            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R2_finalscore_addcorr.pkl",
+            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R3_finalscore_addcorr.pkl",
+            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R4_finalscore_addcorr.pkl",
+            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R5_finalscore_addcorr.pkl"
+        ],
+        "val_list_require_mle":[true,true,true,true,true],
+        "list_size":20,
+        "required_labels": [
+            "Voltage-gated",
+            "Ligand-gated",
+            "Mechanically-gated",
+            "Other gating",
+            "plasma membrane",
+            "endoplasmic reticulum",
+            "endosome",
+            "apical membrane",
+            "golgi",
+            "mitochondria",
+            "lysosome",
+            "K+",
+            "Ca2+",
+            "Na+",
+            "Mg2+",
+            "Cl-",
+            "H+",
+            "Zn2+",
+            "F-",
+            "Selectivity"
+        ]
+    },
+    "pretrain_model": {
+        "model": "esmc_600m",
+        "unlock_norm_weights": true,
+        "unfix_layers": [],
+        "add_lora": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35
+        ],
+        "rank": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            8,
+            8,
+            8,
+            16,
+            16,
+            32
+        ],
+        "alpha": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            16,
+            16,
+            16,
+            32,
+            32,
+            64
+        ]
+    },
+    "model": {
+        "type": "esmc",
+        "params": {
+            "stage": "active_learning",
+            "addadversial": false,
+            "weight_decay": 0.005,
+            "step_lambda": 1.0,
+            "lambda_ini": 0.1,
+            "lambda_thres": [
+                0.9,
+                0.95
+            ],
+            "max_lambda": 3,
+            "lr": 1e-4,
+            "lr_backbone": 1e-5,
+            "clf": "linear",
+            "clf_params": {
+                "input_dim": 1152,
+                "take_embed": "mean",
+                "hidden_layer": 3,
+                "dropout": 0.2,
+                "p0": 0.2
+            },
+            "addition_clf": "linear",
+            "addition_clf_params": {
+                "input_dim": 1152,
+                "take_embed": "mean",
+                "hidden_layer": 3,
+                "p0": 0.2,
+                "dropout": 0.2,
+                "output_dim": 20
+            },
+            "dis": "linear",
+            "additional_label_weights": [
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1
+            ],
+            "weight_step": 1.2,
+            "weight_max": 15,
+            "pos_weights": [
+                3.41868370e+00,
+                2.88666607e-01,
+                1.64820701e+01,
+                6.61601278e+00,
+                5.89440427e-02,
+                1.69878407e+01,
+                2.39279489e+01,
+                2.54331485e+01,
+                2.20139175e+02,
+                1.81266161e+01,
+                1.38742671e+02,
+                7.39982154e-01,
+                1.75607092e+00,
+                1.57308223e+00,
+                2.08973713e+00,
+                6.84152806e+00,
+                2.46590725e+00,
+                2.62584517e+00,
+                1.14027175e+01,
+                5.88629943e-01
+            ],
+            "dis_params": {
+                "input_dim": 1152,
+                "take_embed": "mean", 
+                "hidden_layer": 1, 
+                "layer_norm": true
+            },
+            "logits":1.0,
+            "mask_weight":0.0,
+            "cache_list": true
+        }
+    },
+
+    "active_learning": {
+            "checkpoint": "/mnt/hdd1/tyfei/ionchannel/trainresults/train_sup/try_final/train_for_all7/epoch=15-validate_acc=0.9909.ckpt",
+            "checkpoint_additional": ""
+        }
+}
