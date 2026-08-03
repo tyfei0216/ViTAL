@@ -679,13 +679,6 @@ def buildModel(
         model.load_state_dict(ckpt, strict=False)
         model = fixModelForRetrainClassification(model)
 
-    if "refine" in configs["model"] and configs["model"]["refine"] != "":
-        ckpt = torch.load(configs["model"]["refine"], map_location="cpu")["state_dict"]
-        if "additional_label_weights" in ckpt:
-            del ckpt["additional_label_weights"]
-        model.load_state_dict(ckpt, strict=False)
-        # model = fixModelForRetrainClassification(model)
-
     if checkpoint is not None:
         if checkpoint.endswith(".ckpt"):
             t = torch.load(checkpoint, map_location="cpu")

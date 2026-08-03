@@ -1,3 +1,13 @@
+
+# Python bytecode and caches
+__pycache__/
+src/__pycache__/
+*.py[cod]
+*$py.class
+
+# Data artifacts
+/data/
+data/
 # Python bytecode and caches
 __pycache__/
 *.py[cod]
