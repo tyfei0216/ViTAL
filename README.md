@@ -1,51 +1,46 @@
 # ViTAL
 
-ViTAL (Viroporin discovery using PLM (Transformers) and active learning) is a protein-language-model workflow for ion channel and viroporin discovery.
+ViTAL (Viroporin discovery using protein language models and active learning) is a workflow for ion-channel and viroporin discovery. It combines ESM/ESMC feature extraction, PyTorch Lightning training, checkpoint-based prediction, sequence grouping, transmembrane-segment comparison, and embedding-derived tree construction.
 
 The project supports:
 - Feature extraction from FASTA using ESMC (`scripts/esmc_feature.py`)
 - Base training and active learning training with PyTorch Lightning (`scripts/train.py`)
 - Checkpoint evaluation/prediction (`scripts/test.py`)
 - Embedding export from trained checkpoints (`scripts/get_embed.py`)
-- Notebook-based dataset preparation, clustering, and tree export (`notebooks/`)
+- Notebook-based dataset inspection, sequence grouping, transmembrane comparison, training, and tree export (`notebooks/`)
 
-## Environments
+## Installation
 
-This project was run with conda environments named:
-- `esm3`
-- `nextstrain`
-
-Required Python libraries used in this repository include:
-- `torch` (PyTorch)
-- `pytorch-lightning`
-- `scanpy`
-- `esm`/`esm3` (ESM model APIs used by ESM3/ESMC code paths)
-- `numpy`, `pandas`, `matplotlib`, `scipy`, `tqdm`
-
-Optional tool used in clustering notebook:
-- `mmseqs` (for all-vs-all sequence search in `notebooks/cluster.ipynb`)
-
-### Suggested setup
-
-If your environments already exist, just activate them:
+Python 3.10 was used for the release workflows. Install the complete Python dependency set with:
 
 ```bash
-conda activate esm3
+python -m pip install -r requirements.txt
 ```
 
-For clustering/MMseqs workflows:
+The project uses two dedicated conda environments because the esm3 package and scanpy currently conflict during installation, so the workflows are split by dependency needs:
+
+- `esm3_workflows`: feature extraction, training, prediction, embedding export, `dataset.ipynb`, and `train.ipynb`
+- `scanpy_analysis`: `grouping.ipynb`, `Transmembrane_compare.ipynb`, and `tree.ipynb`
+
+Select the matching kernel when opening a notebook. The expected kernel name is stored in each notebook's metadata.
+
+MMseqs2 is an external executable used by the grouping and transmembrane notebooks. It is not installed by `pip`; install it in the `scanpy_analysis` environment with conda:
 
 ```bash
-conda activate nextstrain
+conda install -n scanpy_analysis -c conda-forge -c bioconda mmseqs2
 ```
 
-If you need to install Python packages in `esm3`:
+GPU-backed ESMC workflows require a CUDA-compatible PyTorch installation. If the generic wheel does not match your CUDA runtime, install PyTorch using the official PyTorch package selector before installing the remaining requirements.
+
+To expose existing environments as Jupyter kernels:
 
 ```bash
-pip install torch pytorch-lightning scanpy numpy pandas matplotlib scipy tqdm
-```
+conda activate esm3_workflows
+python -m ipykernel install --user --name esm3_workflows --display-name esm3_workflows
 
-Note: installation of the ESM stack can vary by source/channel; use your existing working `esm3` environment when possible.
+conda activate scanpy_analysis
+python -m ipykernel install --user --name scanpy_analysis --display-name scanpy_analysis
+```
 
 ## Repository Layout
 
@@ -54,9 +49,11 @@ ionChannel_release/
 ├── data/                       # Input/output data artifacts (FASTA, pkl, csv, nwk)
 ├── notebooks/
 │   ├── dataset.ipynb           # Dataset inspection and ESMC feature generation
-│   ├── train.ipynb             # Config preparation examples for training
-│   ├── tree.ipynb              # Build Newick tree from embeddings + metadata
-│   └── cluster.ipynb           # Sequence-clustering workflow (MMseqs-based)
+│   ├── grouping.ipynb          # MMseqs/embedding grouping and Pox refinement
+│   ├── train.ipynb             # Base and active-learning training workflows
+│   ├── Transmembrane_compare.ipynb
+│   │                            # TM-segment similarity analysis
+│   └── tree.ipynb              # Build Newick tree from embeddings + metadata
 ├── scripts/
 │   ├── esmc_feature.py         # FASTA -> ESMC token/features pickle
 │   ├── train.py                # Train with config.json in experiment dir
@@ -68,9 +65,11 @@ ionChannel_release/
 │   ├── VirusDataset.py         # Dataset/datamodule and augmentation logic
 │   ├── testUtils.py            # Embedding extraction and result utilities
 │   └── ioutils.py              # FASTA and CSV sequence IO helpers
-└── train/
-    ├── base_learning/config.json
-    └── active_learning/config.json
+├── train/
+│   ├── base_learning/config.json
+│   └── active_learning/config.json
+├── requirements.txt            # Combined Python dependency set
+└── README.md
 ```
 
 ## Data Expectations
@@ -84,6 +83,10 @@ Most training/testing scripts expect a list of dictionaries, commonly with field
 - optional tracks depending on workflow (`structure_t`, `sasa_t`, `second_t`)
 
 `src/trainUtils.py::loadPickle` also normalizes a typo key (`strcture_t` -> `structure_t`) if present.
+
+### External assets
+
+Bundled examples are stored under `data/`. Several training configurations and analysis notebooks also reference large external datasets, checkpoints, and companion analysis tables using absolute paths under `/data`, `/data2`, `/mnt/hdd1`, and `/home/tyfei/ionChannel`. Update those path constants for your system before running the affected workflow. These external assets are not included in this repository.
 
 ### Config format
 
@@ -162,20 +165,15 @@ If `-o` is omitted, output is written to the experiment path with an auto-genera
 
 ## Notebook Guide
 
-- `notebooks/dataset.ipynb`
-  - Inspect serialized dataset records
-  - Run `esmc_feature.py` for FASTA -> feature pickle
+| Notebook | Kernel | Purpose | Main generated outputs |
+| --- | --- | --- | --- |
+| `dataset.ipynb` | `esm3_workflows` | Inspect serialized datasets and generate ESMC features from FASTA | `data/Viruses.esmc.pkl` |
+| `train.ipynb` | `esm3_workflows` | Review and launch base-learning and active-learning runs | Lightning logs and checkpoints at configured paths |
+| `grouping.ipynb` | `scanpy_analysis` | Combine MMseqs2 graph components, embedding distances, and HDBSCAN; refine Poxviridae labels | Alignment tables, grouping CSV/XLSX files, revised annotations |
+| `Transmembrane_compare.ipynb` | `scanpy_analysis` | Compare known and predicted viroporin TM fragments with curated ion-channel families | FASTA, MMseqs2, CSV, H5AD, and figure files |
+| `tree.ipynb` | `scanpy_analysis` | Build a host-aware hierarchical tree from ESM embeddings | `data/tree.nwk` |
 
-- `notebooks/tree.ipynb`
-  - Load embedding matrix and metadata
-  - Perform PCA and distance computation
-  - Build hierarchical clustering tree and export `tree.nwk`
-
-- `notebooks/train.ipynb`
-  - Contains config-building examples for training experiments
-
-- `notebooks/cluster.ipynb`
-  - Documents MMseqs all-vs-all search and filtering workflow
+Run notebooks from the repository root or the `notebooks/` directory. Each notebook begins with its inputs, workflow, environment, and output behavior. Cells that launch training, model inference, MMseqs2, or exports can overwrite existing artifacts.
 
 ## Active Learning Notes
 
@@ -191,12 +189,15 @@ Base training uses `balancedesm3` in `train/base_learning/config.json`.
 - Keep `seed` values fixed in config (`train.seed`, dataset-related seeds).
 - Use explicit checkpoint paths for resumed runs.
 - Keep metadata row order aligned with embedding matrix rows for tree and clustering workflows.
+- Record the checkpoint path and external dataset versions used for each run.
+- Review output paths before executing export cells; many analysis cells intentionally overwrite existing files.
 
 ## Known Practical Notes
 
 - Scripts are path-sensitive due to relative imports; running from `scripts/` is recommended.
 - Several configs and notebooks point to external absolute data paths; update these paths for your machine before running.
 - GPU is expected for model-heavy workflows; adjust `-d/--devices` as needed.
+- MMseqs2 searches can create large temporary directories and result tables.
 
 ## License
 
