@@ -20,7 +20,7 @@ python -m pip install -r requirements.txt
 The project uses two dedicated conda environments because the esm3 package and scanpy currently conflict during installation, so the workflows are split by dependency needs:
 
 - `esm3_workflows`: feature extraction, training, prediction, embedding export, `dataset.ipynb`, and `train.ipynb`
-- `scanpy_analysis`: `grouping.ipynb`, `Transmembrane_compare.ipynb`, and `tree.ipynb`
+- `scanpy_analysis`: `grouping.ipynb`, `Transmembrane_compare.ipynb`, `tree.ipynb`, and `MERL.ipynb`
 
 Select the matching kernel when opening a notebook. The expected kernel name is stored in each notebook's metadata.
 
@@ -53,7 +53,8 @@ ionChannel_release/
 │   ├── train.ipynb             # Base and active-learning training workflows
 │   ├── Transmembrane_compare.ipynb
 │   │                            # TM-segment similarity analysis
-│   └── tree.ipynb              # Build Newick tree from embeddings + metadata
+│   ├── tree.ipynb              # Build Newick tree from embeddings + metadata
+│   └── MERL.ipynb              # Reproduce multimodal evidence-ranked list
 ├── scripts/
 │   ├── esmc_feature.py         # FASTA -> ESMC token/features pickle
 │   ├── train.py                # Train with config.json in experiment dir
@@ -172,8 +173,9 @@ If `-o` is omitted, output is written to the experiment path with an auto-genera
 | `grouping.ipynb` | `scanpy_analysis` | Combine MMseqs2 graph components, embedding distances, and HDBSCAN; refine Poxviridae labels | Alignment tables, grouping CSV/XLSX files, revised annotations |
 | `Transmembrane_compare.ipynb` | `scanpy_analysis` | Compare known and predicted viroporin TM fragments with curated ion-channel families | FASTA, MMseqs2, CSV, H5AD, and figure files |
 | `tree.ipynb` | `scanpy_analysis` | Build a host-aware hierarchical tree from ESM embeddings | `data/tree.nwk` |
+| `MERL.ipynb` | `scanpy_analysis` | Reproduce and validate the 295-candidate multimodal evidence-ranked list from Table S4 calcium traces, Table S5 viability measurements, and Table S6 annotations | Batch/candidate assay scores, reproduced Table S6 CSV/XLSX, analysis configuration, and validation results in `release_scores_and_list/` |
 
-Run notebooks from the repository root or the `notebooks/` directory. Each notebook begins with its inputs, workflow, environment, and output behavior. Cells that launch training, model inference, MMseqs2, or exports can overwrite existing artifacts.
+Run notebooks from the repository root or the `notebooks/` directory. Each notebook begins with its inputs, workflow, environment, and output behavior. Cells that launch training, model inference, MMseqs2, or exports can overwrite existing artifacts. For `MERL.ipynb`, set `CA_PATH`, `VIABILITY_PATH`, and `REFERENCE_PATH` to the corresponding supplementary Excel files before running.
 
 ## Active Learning Notes
 
