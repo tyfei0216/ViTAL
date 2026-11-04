@@ -1,8 +1,9 @@
 # ViTAL
 
-ViTAL (Viroporin discovery using protein language models and active learning) is a workflow for ion-channel and viroporin discovery. It combines ESM/ESMC feature extraction, PyTorch Lightning training, checkpoint-based prediction, sequence grouping, transmembrane-segment comparison, and embedding-derived tree construction.
+ViTAL (Viroporin discovery by protein language models (Transformers) and Active Learning) is the computational workflow accompanying the manuscript **“Active learning with a protein language model expands the viral ion channel repertoire.”** It combines ESM/ESMC feature extraction, PyTorch Lightning training, checkpoint-based prediction, sequence grouping, transmembrane-segment comparison, multimodal evidence ranking, and embedding-derived tree construction.
 
 The project supports:
+
 - Feature extraction from FASTA using ESMC (`scripts/esmc_feature.py`)
 - Base training and active learning training with PyTorch Lightning (`scripts/train.py`)
 - Checkpoint evaluation/prediction (`scripts/test.py`)
@@ -11,18 +12,24 @@ The project supports:
 
 ## Installation
 
-Python 3.10 was used for the release workflows. Install the complete Python dependency set with:
+Python 3.10 was used for the release workflows. The project uses two dedicated conda environments because the `esm3` package and `scanpy` currently conflict during installation. Create and install them separately from the repository root:
 
 ```bash
-python -m pip install -r requirements.txt
+conda create -n esm3_workflows python=3.10
+conda activate esm3_workflows
+python -m pip install -r requirements-esm.txt
+
+conda create -n scanpy_analysis python=3.10
+conda activate scanpy_analysis
+python -m pip install -r requirements-analysis.txt
 ```
 
-The project uses two dedicated conda environments because the esm3 package and scanpy currently conflict during installation, so the workflows are split by dependency needs:
+The environments support:
 
 - `esm3_workflows`: feature extraction, training, prediction, embedding export, `dataset.ipynb`, and `train.ipynb`
 - `scanpy_analysis`: `grouping.ipynb`, `Transmembrane_compare.ipynb`, `tree.ipynb`, and `MERL.ipynb`
 
-Select the matching kernel when opening a notebook. The expected kernel name is stored in each notebook's metadata.
+Select the matching environment when opening a notebook. Some notebooks retain the original kernel names `esm3`, `nextstrain`, or `Python 3`; reselect `esm3_workflows` or `scanpy_analysis` as appropriate. `requirements.txt` remains a combined dependency inventory; use the environment-specific files for installation.
 
 MMseqs2 is an external executable used by the grouping and transmembrane notebooks. It is not installed by `pip`; install it in the `scanpy_analysis` environment with conda:
 
@@ -45,8 +52,7 @@ python -m ipykernel install --user --name scanpy_analysis --display-name scanpy_
 ## Repository Layout
 
 ```text
-ionChannel_release/
-├── data/                       # Input/output data artifacts (FASTA, pkl, csv, nwk)
+ViTAL/
 ├── notebooks/
 │   ├── dataset.ipynb           # Dataset inspection and ESMC feature generation
 │   ├── grouping.ipynb          # MMseqs/embedding grouping and Pox refinement
@@ -69,15 +75,36 @@ ionChannel_release/
 ├── train/
 │   ├── base_learning/config.json
 │   └── active_learning/config.json
-├── requirements.txt            # Combined Python dependency set
+├── CITATION.cff                # Software citation and version 1.0.0 metadata
+├── requirements-esm.txt        # ESMC/training environment dependencies
+├── requirements-analysis.txt   # Analysis environment dependencies
+├── requirements.txt            # Combined dependency inventory
+├── LICENSE                     # MIT License
 └── README.md
 ```
 
 ## Data Expectations
 
+### Manuscript source data
+
+The released source tables are the version 4 supplementary tables accompanying the manuscript. Each notebook also states its sources in its opening section.
+
+| Notebook/workflow | Released source or result data |
+| --- | --- |
+| `dataset.ipynb`, base learning | Table S1, sheet `baseLearningDataset` |
+| Active-learning pool and candidate sequences | Table S1, sheet `activeLearningDataset` |
+| Active-learning experimental rankings | Table S6, sheet `active_learning` |
+| `MERL.ipynb` | Tables S4 (Ca²⁺ traces), S5 (viability), and S6 (annotations/ranking); candidate sequences are in Table S1 |
+| `grouping.ipynb` | Table S8, sheets `high_scoring_candidates` and `group_summary`; intermediate FASTA, H5AD, CSV, and alignment files are derived artifacts |
+| `Transmembrane_compare.ipynb` | Candidate/group inputs from Table S8 and channel annotations from Table S1; final matrices are released in Table S9 |
+| `tree.ipynb` | Underlying sequences are cross-referenced to Table S1 and, for high-scoring candidates, Table S8; tree-specific checkpoints, metadata, embeddings, and Newick files are not included in Tables S1–S12 |
+
+The supplementary workbooks contain source tables and final results, not every intermediate model feature, checkpoint, or analysis artifact. The configured pickle datasets are model-ready derivatives of these sources.
+
 ### Pickle dataset format
 
 Most training/testing scripts expect a list of dictionaries, commonly with fields such as:
+
 - `id`
 - `ori_seq`
 - `seq_t`
@@ -87,15 +114,17 @@ Most training/testing scripts expect a list of dictionaries, commonly with field
 
 ### External assets
 
-Bundled examples are stored under `data/`. Several training configurations and analysis notebooks also reference large external datasets, checkpoints, and companion analysis tables using absolute paths under `/data`, `/data2`, `/mnt/hdd1`, and `/home/tyfei/ionChannel`. Update those path constants for your system before running the affected workflow. These external assets are not included in this repository.
+No example FASTA, model-ready pickle, checkpoint, or tree metadata is bundled in the source archive. Paths such as `data/Viruses.fasta` are illustrative: create `data/` locally and supply the corresponding inputs. Several training configurations and analysis notebooks reference external datasets, checkpoints, and companion analysis tables using original absolute paths under `/data`, `/data2`, `/mnt/hdd1`, and `/home/tyfei/ionChannel`. Update these paths for your system before running the affected workflow. Full reproduction requires the supplementary tables, serialized model features, and trained checkpoints.
 
 ### Config format
 
-Training/evaluation relies on `config.json` under an experiment folder. Existing examples:
+Training/evaluation relies on `config.json` under an experiment folder. Existing examples preserve the manuscript's external data paths and must be configured before use:
+
 - `train/base_learning/config.json`
 - `train/active_learning/config.json`
 
 The current config style includes sections:
+
 - `train`
 - `augmentation`
 - `dataset`
@@ -104,18 +133,14 @@ The current config style includes sections:
 
 ## Quick Start
 
-Important: scripts currently use relative `sys.path` assumptions (`../src`), so run them from the `scripts/` directory.
-
-```bash
-cd scripts
-```
+Run commands from the repository root. Create `data/` and supply the input files before running these illustrative commands; update the experiment configuration paths first.
 
 ### 1) Generate ESMC features from FASTA
 
 ```bash
-python esmc_feature.py \
-  -f ../data/Viruses.fasta \
-  -s ../data/Viruses.esmc.pkl \
+python scripts/esmc_feature.py \
+  -f data/Viruses.fasta \
+  -s data/Viruses.esmc.pkl \
   -m esmc_600m \
   -d 0
 ```
@@ -123,16 +148,16 @@ python esmc_feature.py \
 ### 2) Train (base learning)
 
 ```bash
-python train.py \
-  -p ../train/base_learning \
+python scripts/train.py \
+  -p train/base_learning \
   -d 0
 ```
 
 To resume from a checkpoint:
 
 ```bash
-python train.py \
-  -p ../train/base_learning \
+python scripts/train.py \
+  -p train/base_learning \
   -d 0 \
   -c /path/to/checkpoint.ckpt
 ```
@@ -140,29 +165,30 @@ python train.py \
 ### 3) Predict/test with a checkpoint
 
 ```bash
-python test.py \
-  -p ../train/base_learning \
+python scripts/test.py \
+  -p train/base_learning \
   -c last.ckpt \
-  -i ../data/Viruses.esmc.pkl \
-  -o ../data \
+  -i data/Viruses.esmc.pkl \
+  -o data \
   -d 0
 ```
 
 This writes:
+
 - prediction CSV (`<dataset>_<checkpoint>.csv`)
 - histogram image (`<dataset>_<checkpoint>.png`)
 
 ### 4) Export embeddings from a checkpoint
 
 ```bash
-python get_embed.py \
-  -p ../train/base_learning \
+python scripts/get_embed.py \
+  -p train/base_learning \
   -c /path/to/checkpoint.ckpt \
-  -i ../data/Viruses.esmc.pkl \
+  -i data/Viruses.esmc.pkl \
   -d 0
 ```
 
-If `-o` is omitted, output is written to the experiment path with an auto-generated file name.
+If `-o` is omitted, output is written to the experiment path with an auto-generated file name. Embedding export uses the selected CUDA device when available and otherwise runs on CPU.
 
 ## Notebook Guide
 
@@ -180,6 +206,7 @@ Run notebooks from the repository root or the `notebooks/` directory. Each noteb
 ## Active Learning Notes
 
 The active-learning configuration (`train/active_learning/config.json`) uses:
+
 - dataset type: `balancedesm3list`
 - list-based training/validation samples (`train_list`, `val_list`)
 - stage: `active_learning`
@@ -196,11 +223,16 @@ Base training uses `balancedesm3` in `train/base_learning/config.json`.
 
 ## Known Practical Notes
 
-- Scripts are path-sensitive due to relative imports; running from `scripts/` is recommended.
-- Several configs and notebooks point to external absolute data paths; update these paths for your machine before running.
-- GPU is expected for model-heavy workflows; adjust `-d/--devices` as needed.
+- Scripts can be run from the repository root or `scripts/`; imports resolve relative to each script's location.
+- Several configs and notebooks preserve original absolute data paths; update these paths for your machine before running.
+- Feature extraction, training, and prediction require a suitable GPU; embedding export can fall back to CPU.
 - MMseqs2 searches can create large temporary directories and result tables.
+- Install `requirements-esm.txt` and `requirements-analysis.txt` in their respective environments; the combined requirements file is an inventory, not an installation target.
+
+## Citation
+
+Software citation metadata for version **1.0.0** is provided in `CITATION.cff`. After archiving the corresponding GitHub release on Zenodo, cite the version-specific DOI for exact reproducibility or the concept DOI for the software project.
 
 ## License
 
-No license file is currently provided in this repository. Add one if you plan to distribute ViTAL publicly.
+ViTAL is released under the [MIT License](LICENSE). See `LICENSE` for the full license text and copyright notice.

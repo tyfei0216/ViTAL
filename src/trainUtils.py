@@ -372,11 +372,14 @@ def loadBalancedDatasetesm3list(configs):
     if "val_list_require_mle" not in configs["dataset"]:
         configs["dataset"]["val_list_require_mle"] = [False for i in val_list]
 
-    if len(train_list) > 0 or len(val_list) > 0:
+    if (len(train_list) > 0 or len(val_list) > 0) and os.name == "posix":
         import resource
 
-        rlimit = resource.getrlimit(resource.RLIMIT_NOFILE)
-        resource.setrlimit(resource.RLIMIT_NOFILE, (4096, rlimit[1]))
+        soft_limit, hard_limit = resource.getrlimit(resource.RLIMIT_NOFILE)
+        if soft_limit < 4096:
+            resource.setrlimit(
+                resource.RLIMIT_NOFILE, (min(4096, hard_limit), hard_limit)
+            )
 
     args, argv = loadBalancedDatasetesm3args(configs)
     ds = VirusDataset.ESM3BalancedDataModule(

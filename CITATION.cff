@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: "ViTAL: Viroporin discovery by protein language models (Transformers) and Active Learning"
+version: 1.0.0
+date-released: 2026-11-04
+type: software
+license: MIT
+repository-code: https://github.com/tyfei0216/ViTAL
+message: "If you use this software, please cite it as below."
+abstract: >-
+  ViTAL is a computational workflow for ion-channel and viroporin discovery.
+  It combines ESMC feature extraction, base learning, experiment-guided active
+  learning, checkpoint-based prediction, sequence grouping,
+  transmembrane-segment comparison, and multimodal evidence-ranked lists.
+authors:
+  - given-names: Tianyi
+    family-names: Fei
+    affiliation: "School of Life Science and Technology, ShanghaiTech University; Guangzhou National Laboratory"
+  - given-names: Ziyue
+    family-names: Yang
+    affiliation: "School of Life Science and Technology, ShanghaiTech University; Guangzhou National Laboratory"
+keywords:
+  - viroporin
+  - viral ion channel
+  - protein language model
+  - active learning
+  - ESMC
+  - learning to rank

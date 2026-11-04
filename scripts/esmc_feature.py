@@ -14,22 +14,19 @@ serializes the resulting feature list to the output path.
 
 import argparse
 import os
-import sys
-
-sys.path.append("../src")
+from pathlib import Path
 import pickle
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
 os.environ["TOKENIZERS_PARALLELISM"] = "true"
 
-import pandas as pd
 import torch
-from esm.models.esm3 import ESM3
 from esm.models.esmc import ESMC
-from esm.sdk.api import ESMProtein, GenerationConfig
+from esm.sdk.api import ESMProtein
 from tqdm import tqdm
 
-sys.path.append("/home/tyfei/ionChannel")
 import ioutils
 
 
@@ -86,59 +83,46 @@ def ParseArgs() -> argparse.Namespace:
 
 def main() -> None:
     args = ParseArgs()
+    if not torch.cuda.is_available():
+        raise RuntimeError("ESMC feature extraction requires a CUDA-capable GPU")
     if args.model == "esmc_600m":
         model = ESMC.from_pretrained("esmc_600m")
     else:
-        raise NotImplementedError
+        raise NotImplementedError(f"Unsupported ESMC model: {args.model}")
 
-    print("running on %s" % args.device)
-    model = model.to(args.device)
+    device = torch.device(f"cuda:{args.device}")
+    print(f"running on {device}")
+    model = model.to(device)
 
-    seqs = ioutils.readFasta(args.fasta)
-    seqss = [i for i in seqs]
-
-    # df = pd.read_excel(
-    #     "/home/tyfei/ionChannel/scripts/v1_pure_20241011.xlsx", index_col=0
-    # )
+    seqss = list(ioutils.readFasta(args.fasta))
 
     allres = []
+    failed = 0
     with torch.no_grad():
-        for i, seq in zip(tqdm(range(len(seqss))), seqss):
+        for seq in tqdm(seqss):
+            if len(seq[1]) > args.lengthThres:
+                continue
             try:
-                # print(len(seq[1]))
-                if len(seq[1]) > args.lengthThres:
-                    continue
                 torch.manual_seed(args.seed)
                 protein = ESMProtein(sequence=seq[1])
-                # res_s = model.encode(protein)
-                # protein = model.generate(
-                #     protein,
-                #     GenerationConfig(track="secondary_structure", num_steps=args.steps),
-                # )
-                # protein = model.generate(
-                #     protein, GenerationConfig(track="sasa", num_steps=args.steps)
-                # )
-                # protein = model.generate(
-                #     protein, GenerationConfig(track="structure", num_steps=args.steps)
-                # )
                 res = model.encode(protein)
-                # print(res)
-                data = {}
-                data["randomseed"] = args.seed
-                data["model"] = args.model
-                data["id"] = seq[0]
-                data["ori_seq"] = seq[1]
-                data["seq_t"] = res.sequence.cpu().numpy()
-                # data["structure_t"] = res.structure.cpu().numpy()
-                # data["second_t"] = res.secondary_structure.cpu().numpy()
-                # data["sasa_t"] = res.sasa.cpu().numpy()
-                # data["coordinates"] = res.coordinates.cpu().numpy()
-                allres.append(data)
-            except:
-                pass
+                allres.append(
+                    {
+                        "randomseed": args.seed,
+                        "model": args.model,
+                        "id": seq[0],
+                        "ori_seq": seq[1],
+                        "seq_t": res.sequence.cpu().numpy(),
+                    }
+                )
+            except Exception as exc:
+                failed += 1
+                print(f"Skipping {seq[0]!r}: {exc}", file=sys.stderr)
 
-    print("total length", len(allres))
-    with open(args.save, "wb") as f:
+    print(f"Encoded {len(allres)} of {len(seqss)} sequences; {failed} failed")
+    output_path = Path(args.save)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with output_path.open("wb") as f:
         pickle.dump(allres, f)
 
 

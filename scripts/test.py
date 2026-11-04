@@ -1,19 +1,3 @@
-import argparse
-import json
-import os
-import sys
-
-sys.path.append("../src")
-import matplotlib.pyplot as plt
-import numpy as np
-import pytorch_lightning as L
-import torch
-from torch.utils.data import DataLoader
-
-import testUtils
-import trainUtils
-import VirusDataset
-
 """Run evaluation/prediction using a trained checkpoint.
 
 Usage:
@@ -27,11 +11,13 @@ and a histogram to the output directory.
 import argparse
 import json
 import os
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import matplotlib.pyplot as plt
-import numpy as np
 import pytorch_lightning as L
-import torch
 from torch.utils.data import DataLoader
 
 import testUtils

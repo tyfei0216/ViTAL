@@ -9,9 +9,11 @@ Example:
 import argparse
 import json
 import os
+from pathlib import Path
 import sys
 
-sys.path.append("../src")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
 import numpy as np
 import torch
 from torch.utils.data import DataLoader
@@ -80,9 +82,10 @@ def main() -> None:
     # buildModel accepts an optional checkpoint path and will load weights
     model = trainUtils.buildModel(configs, pretrain_model, ckpt_path)
 
-    device = args.device
-    if torch.cuda.is_available():
-        model.to(device)
+    device = torch.device(
+        f"cuda:{args.device}" if torch.cuda.is_available() else "cpu"
+    )
+    model.to(device)
     model.eval()
 
     test = trainUtils.loadPickle(args.input)

@@ -1,0 +1,13 @@
+# Candidate grouping, transmembrane comparison, MERL, and tree analysis
+numpy>=1.26
+pandas>=1.5
+scipy>=1.12
+scikit-learn>=1.5
+anndata>=0.11
+scanpy>=1.11
+hdbscan>=0.8.33
+umap-learn>=0.5.7
+matplotlib>=3.8
+seaborn>=0.13
+openpyxl>=3.1
+ipykernel>=6.28
