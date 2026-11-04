@@ -1,5 +1,7 @@
 # ViTAL
 
+[![DOI](assets/zenodo-doi.svg)](https://doi.org/10.5281/zenodo.23954400)
+
 ViTAL (Viroporin discovery by protein language models (Transformers) and Active Learning) is the computational workflow accompanying the manuscript **“Active learning with a protein language model expands the viral ion channel repertoire.”** It combines ESM/ESMC feature extraction, PyTorch Lightning training, checkpoint-based prediction, sequence grouping, transmembrane-segment comparison, multimodal evidence ranking, and embedding-derived tree construction.
 
 The project supports:
