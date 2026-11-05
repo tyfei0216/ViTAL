@@ -2,6 +2,8 @@
 
 [![DOI](assets/zenodo-doi.svg)](https://doi.org/10.5281/zenodo.23954400)
 
+The final model weights are available on [Hugging Face: tyfei216/ViTAL](https://huggingface.co/tyfei216/ViTAL). The [version 1.0 source archive](https://doi.org/10.5281/zenodo.23954401) and [software citation metadata](CITATION.cff) identify the archived code release. See the [release notes](CHANGELOG.md) and [known issues and workarounds](docs/KNOWN_ISSUES.md) when reproducing results.
+
 ViTAL (Viroporin discovery by protein language models (Transformers) and Active Learning) is the computational workflow accompanying the manuscript **“Active learning with a protein language model expands the viral ion channel repertoire.”** It combines ESM/ESMC feature extraction, PyTorch Lightning training, checkpoint-based prediction, sequence grouping, transmembrane-segment comparison, multimodal evidence ranking, and embedding-derived tree construction.
 
 The project supports:
@@ -15,6 +17,8 @@ The project supports:
 ## Installation
 
 Python 3.10 was used for the release workflows. The project uses two dedicated conda environments because the `esm3` package and `scanpy` currently conflict during installation. Create and install them separately from the repository root:
+
+The command examples use Bash syntax. The requirement files specify minimum versions rather than a locked environment; record the resolved package versions, PyTorch/CUDA versions, and hardware for each run. They are not a guarantee of compatibility with every newer dependency release.
 
 ```bash
 conda create -n esm3_workflows python=3.10
@@ -30,6 +34,8 @@ The environments support:
 
 - `esm3_workflows`: feature extraction, training, prediction, embedding export, `dataset.ipynb`, and `train.ipynb`
 - `scanpy_analysis`: `grouping.ipynb`, `Transmembrane_compare.ipynb`, `tree.ipynb`, and `MERL.ipynb`
+
+Run the optional embedding-generation cell in `tree.ipynb` using `esm3_workflows`, then switch to `scanpy_analysis` for clustering, or generate embeddings separately with `scripts/get_embed.py`. The analysis environment does not install the model inference dependencies.
 
 Select the matching environment when opening a notebook. Some notebooks retain the original kernel names `esm3`, `nextstrain`, or `Python 3`; reselect `esm3_workflows` or `scanpy_analysis` as appropriate. `requirements.txt` remains a combined dependency inventory; use the environment-specific files for installation.
 
@@ -77,6 +83,9 @@ ViTAL/
 ├── train/
 │   ├── base_learning/config.json
 │   └── active_learning/config.json
+├── examples/example.fasta       # Synthetic inputs for a small workflow check
+├── docs/KNOWN_ISSUES.md         # Implementation limitations and workarounds
+├── CHANGELOG.md                # Archived release and unreleased changes
 ├── CITATION.cff                # Software citation and version 1.0.0 metadata
 ├── requirements-esm.txt        # ESMC/training environment dependencies
 ├── requirements-analysis.txt   # Analysis environment dependencies
@@ -89,7 +98,7 @@ ViTAL/
 
 ### Manuscript source data
 
-The released source tables are the version 4 supplementary tables accompanying the manuscript. Each notebook also states its sources in its opening section.
+The source tables are the version 4 supplementary tables accompanying the manuscript. Each notebook also states its sources in its opening section. These workbooks are not bundled in this repository or the Hugging Face model repository; a public manuscript/supplement download link is not yet recorded here. Obtain the corresponding workbook version before attempting the analyses below.
 
 | Notebook/workflow | Released source or result data |
 | --- | --- |
@@ -116,7 +125,29 @@ Most training/testing scripts expect a list of dictionaries, commonly with field
 
 ### External assets
 
-No example FASTA, model-ready pickle, checkpoint, or tree metadata is bundled in the source archive. Paths such as `data/Viruses.fasta` are illustrative: create `data/` locally and supply the corresponding inputs. Several training configurations and analysis notebooks reference external datasets, checkpoints, and companion analysis tables using original absolute paths under `/data`, `/data2`, `/mnt/hdd1`, and `/home/tyfei/ionChannel`. Update these paths for your system before running the affected workflow. Full reproduction requires the supplementary tables, serialized model features, and trained checkpoints.
+The final model weights are distributed separately through [Hugging Face](https://huggingface.co/tyfei216/ViTAL); download instructions are provided below. A small [synthetic example FASTA](examples/example.fasta) is included for checking the input/output workflow. Manuscript FASTA datasets, model-ready pickles, and tree metadata must be supplied separately. Several training configurations and analysis notebooks reference external datasets, checkpoints, and companion analysis tables using original absolute paths under `/data`, `/data2`, `/mnt/hdd1`, and `/home/tyfei/ionChannel`. Update these paths for your system before running the affected workflow. Full manuscript reproduction also requires the supplementary tables, derived datasets, and the original experiment-specific checkpoints and metadata.
+
+### Download the released model
+
+The model repository provides `final_learning.pth` (27,273,553 bytes), a raw PyTorch state dictionary containing the classifier, LoRA adapters, and other saved model parameters. It omits frozen ESMC backbone parameters; the workflow also loads the pretrained `esmc_600m` backbone through the `esm` package, requiring access to its model files or an existing local cache. This `.pth` file is intended for inference and embedding export; it is not a Lightning training-resume checkpoint.
+
+For a reproducible download, use the inspected Hugging Face revision rather than the moving `main` branch:
+
+```bash
+mkdir -p models/vital
+cp train/base_learning/config.json models/vital/config.json
+curl --fail --location \
+  https://huggingface.co/tyfei216/ViTAL/resolve/d114e78bbc3704b31cb1f73d4d92a9b542ccd5a0/final_learning.pth \
+  --output models/vital/final_learning.pth
+```
+
+The file's SHA-256 checksum is:
+
+```text
+1c82889bbe9956d395ca3a0221a2788387f0368c31c2630b1668494ceebb93e7
+```
+
+The copied base-learning configuration supplies the `esmc_600m` architecture, classifier dimensions, auxiliary-label order, and LoRA settings used to construct the model. The saved tensor names and dimensions were inspected against these settings; end-to-end GPU inference has not been revalidated as part of this documentation update. The external training-data paths in this configuration are not read by prediction or embedding export. Use this configuration for the examples below: the active-learning configuration otherwise tries to load its original local initialization checkpoint before loading the requested weights. Keep the `.pth` extension, since the loader handles `.pth` state dictionaries and `.ckpt` Lightning checkpoints differently.
 
 ### Config format
 
@@ -136,6 +167,17 @@ The current config style includes sections:
 ## Quick Start
 
 Run commands from the repository root. Create `data/` and supply the input files before running these illustrative commands; update the experiment configuration paths first.
+
+For a small input/output check, copy the bundled synthetic sequences:
+
+```bash
+mkdir -p data
+cp examples/example.fasta data/Viruses.fasta
+```
+
+These artificial sequences have no experimental labels and are not manuscript data. Their predictions do not validate biological performance. To analyze your own proteins, supply your FASTA at `data/Viruses.fasta` instead.
+
+For inference with the released model, complete the model download above, generate features in step 1, and continue to step 3. Training in step 2 is optional and requires the external training datasets. Feature extraction, training, and prediction require a suitable CUDA GPU; embedding export can also run on CPU.
 
 ### 1) Generate ESMC features from FASTA
 
@@ -168,8 +210,8 @@ python scripts/train.py \
 
 ```bash
 python scripts/test.py \
-  -p train/base_learning \
-  -c last.ckpt \
+  -p models/vital \
+  -c final_learning.pth \
   -i data/Viruses.esmc.pkl \
   -o data \
   -d 0
@@ -180,17 +222,21 @@ This writes:
 - prediction CSV (`<dataset>_<checkpoint>.csv`)
 - histogram image (`<dataset>_<checkpoint>.png`)
 
+With the example filenames, the outputs are `data/Viruses.esmc_final_learning.csv` and `data/Viruses.esmc_final_learning.png`. In the current release, the CSV omits sequence IDs; retain the input pickle and its row order to map predictions back to sequences. Avoid `--num` with ID-bearing input datasets because truncated predictions can fail during ID assignment. See [prediction export limitations](docs/KNOWN_ISSUES.md#prediction-exports).
+
 ### 4) Export embeddings from a checkpoint
 
 ```bash
 python scripts/get_embed.py \
-  -p train/base_learning \
-  -c /path/to/checkpoint.ckpt \
+  -p models/vital \
+  -c models/vital/final_learning.pth \
   -i data/Viruses.esmc.pkl \
   -d 0
 ```
 
 If `-o` is omitted, output is written to the experiment path with an auto-generated file name. Embedding export uses the selected CUDA device when available and otherwise runs on CPU.
+
+The example writes `models/vital/final_learning_Viruses.esmc.csv`. Preserve the input row order and identifiers alongside this matrix; embedding CSVs do not contain sequence IDs.
 
 ## Notebook Guide
 
@@ -205,35 +251,7 @@ If `-o` is omitted, output is written to the experiment path with an auto-genera
 
 Run notebooks from the repository root or the `notebooks/` directory. Each notebook begins with its inputs, workflow, environment, and output behavior. Cells that launch training, model inference, MMseqs2, or exports can overwrite existing artifacts. For `MERL.ipynb`, set `CA_PATH`, `VIABILITY_PATH`, and `REFERENCE_PATH` to the corresponding supplementary Excel files before running.
 
-## Active Learning Notes
-
-The active-learning configuration (`train/active_learning/config.json`) uses:
-
-- dataset type: `balancedesm3list`
-- list-based training/validation samples (`train_list`, `val_list`)
-- stage: `active_learning`
-
-Base training uses `balancedesm3` in `train/base_learning/config.json`.
-
-## Reproducibility Tips
-
-- Keep `seed` values fixed in config (`train.seed`, dataset-related seeds).
-- Use explicit checkpoint paths for resumed runs.
-- Keep metadata row order aligned with embedding matrix rows for tree and clustering workflows.
-- Record the checkpoint path and external dataset versions used for each run.
-- Review output paths before executing export cells; many analysis cells intentionally overwrite existing files.
-
-## Known Practical Notes
-
-- Scripts can be run from the repository root or `scripts/`; imports resolve relative to each script's location.
-- Several configs and notebooks preserve original absolute data paths; update these paths for your machine before running.
-- Feature extraction, training, and prediction require a suitable GPU; embedding export can fall back to CPU.
-- MMseqs2 searches can create large temporary directories and result tables.
-- Install `requirements-esm.txt` and `requirements-analysis.txt` in their respective environments; the combined requirements file is an inventory, not an installation target.
-
-## Citation
-
-Software citation metadata for version **1.0.0** is provided in `CITATION.cff`. After archiving the corresponding GitHub release on Zenodo, cite the version-specific DOI for exact reproducibility or the concept DOI for the software project.
+The example training configurations fit all labeled samples and reuse some samples for validation; their validation metrics are training diagnostics rather than held-out performance estimates. For independent evaluation, prepare disjoint training/evaluation data and separate active-learning lists. Also note that configuration dictionaries displayed in `train.ipynb` are not written to disk: edit the experiment's `config.json` before launching its training cell. The tree notebook has known distance-input and branch-length issues; review [the documented limitations](docs/KNOWN_ISSUES.md) before using its output for interpretation.
 
 ## License
 
