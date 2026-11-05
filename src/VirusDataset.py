@@ -357,6 +357,7 @@ class ESM3BaseDataset(Dataset):
         return ret
 
     def processSample(self, sample, _crop=None):
+        sample = ioutils.normalizeStructureTrack(sample)
         if self.aug is not None and self.ifaug:
             # print("has aug")
             maskp, crop, tracks = self.aug.getAugmentation(

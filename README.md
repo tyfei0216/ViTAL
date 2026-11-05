@@ -121,11 +121,11 @@ Most training/testing scripts expect a list of dictionaries, commonly with field
 - `seq_t`
 - optional tracks depending on workflow (`structure_t`, `sasa_t`, `second_t`)
 
-`src/trainUtils.py::loadPickle` also normalizes a typo key (`strcture_t` -> `structure_t`) if present.
+`structure_t` is the canonical structure-track field throughout the project. Dataset loading and sample processing normalize older serialized records to this spelling. If both spellings are present, the existing `structure_t` value is preserved and the obsolete field is removed.
 
 ### External assets
 
-The final model weights are distributed separately through [Hugging Face](https://huggingface.co/tyfei216/ViTAL); download instructions are provided below. A small [synthetic example FASTA](examples/example.fasta) is included for checking the input/output workflow. Manuscript FASTA datasets, model-ready pickles, and tree metadata must be supplied separately. Several training configurations and analysis notebooks reference external datasets, checkpoints, and companion analysis tables using original absolute paths under `/data`, `/data2`, `/mnt/hdd1`, and `/home/tyfei/ionChannel`. Update these paths for your system before running the affected workflow. Full manuscript reproduction also requires the supplementary tables, derived datasets, and the original experiment-specific checkpoints and metadata.
+The final model weights are distributed separately through [Hugging Face](https://huggingface.co/tyfei216/ViTAL); download instructions are provided below. A small [synthetic example FASTA](examples/example.fasta) is included for checking the input/output workflow. Manuscript FASTA datasets, model-ready pickles, and tree metadata must be supplied separately. Configuration paths and notebook inputs use portable repository-local directories; see the [data and output layout](docs/DATA_LAYOUT.md) for the expected files. Place the required assets there or edit the relevant configuration for your datasets. Full manuscript reproduction also requires the supplementary tables, derived datasets, and the original experiment-specific checkpoints and metadata.
 
 ### Download the released model
 
@@ -147,14 +147,16 @@ The file's SHA-256 checksum is:
 1c82889bbe9956d395ca3a0221a2788387f0368c31c2630b1668494ceebb93e7
 ```
 
-The copied base-learning configuration supplies the `esmc_600m` architecture, classifier dimensions, auxiliary-label order, and LoRA settings used to construct the model. The saved tensor names and dimensions were inspected against these settings; end-to-end GPU inference has not been revalidated as part of this documentation update. The external training-data paths in this configuration are not read by prediction or embedding export. Use this configuration for the examples below: the active-learning configuration otherwise tries to load its original local initialization checkpoint before loading the requested weights. Keep the `.pth` extension, since the loader handles `.pth` state dictionaries and `.ckpt` Lightning checkpoints differently.
+The copied base-learning configuration supplies the `esmc_600m` architecture, classifier dimensions, auxiliary-label order, and LoRA settings used to construct the model. The saved tensor names and dimensions were inspected against these settings; end-to-end GPU inference has not been revalidated as part of these updates. The training-data paths in this configuration are not read by prediction or embedding export. Use this configuration for the examples below: the active-learning configuration otherwise tries to load `train/base_learning/last.ckpt` for initialization before loading the requested weights. Keep the `.pth` extension, since the loader handles `.pth` state dictionaries and `.ckpt` Lightning checkpoints differently.
 
 ### Config format
 
-Training/evaluation relies on `config.json` under an experiment folder. Existing examples preserve the manuscript's external data paths and must be configured before use:
+Training/evaluation relies on `config.json` under an experiment folder. The example configurations use repository-relative data, log, and checkpoint paths:
 
 - `train/base_learning/config.json`
 - `train/active_learning/config.json`
+
+The command-line scripts resolve paths inside these configurations relative to the repository root, independently of the working directory. Explicit absolute paths in your own configurations are also supported. CLI input, output, experiment, and checkpoint arguments follow the usual working-directory conventions; `scripts/test.py` resolves its checkpoint filename within the selected experiment directory.
 
 The current config style includes sections:
 
@@ -166,7 +168,7 @@ The current config style includes sections:
 
 ## Quick Start
 
-Run commands from the repository root. Create `data/` and supply the input files before running these illustrative commands; update the experiment configuration paths first.
+Run the examples from the repository root. Create `data/` and supply the required input files before running them; see the [data layout](docs/DATA_LAYOUT.md) for the training and analysis inputs.
 
 For a small input/output check, copy the bundled synthetic sequences:
 
@@ -203,7 +205,7 @@ To resume from a checkpoint:
 python scripts/train.py \
   -p train/base_learning \
   -d 0 \
-  -c /path/to/checkpoint.ckpt
+  -c train/base_learning/last.ckpt
 ```
 
 ### 3) Predict/test with a checkpoint
@@ -246,8 +248,8 @@ The example writes `models/vital/final_learning_Viruses.esmc.csv`. Preserve the 
 | `train.ipynb` | `esm3_workflows` | Review and launch base-learning and active-learning runs | Lightning logs and checkpoints at configured paths |
 | `grouping.ipynb` | `scanpy_analysis` | Combine MMseqs2 graph components, embedding distances, and HDBSCAN; refine Poxviridae labels | Alignment tables, grouping CSV/XLSX files, revised annotations |
 | `Transmembrane_compare.ipynb` | `scanpy_analysis` | Compare known and predicted viroporin TM fragments with curated ion-channel families | FASTA, MMseqs2, CSV, H5AD, and figure files |
-| `tree.ipynb` | `scanpy_analysis` | Build a host-aware hierarchical tree from ESM embeddings | `data/tree.nwk` |
-| `MERL.ipynb` | `scanpy_analysis` | Reproduce and validate the 295-candidate multimodal evidence-ranked list from Table S4 calcium traces, Table S5 viability measurements, and Table S6 annotations | Batch/candidate assay scores, reproduced Table S6 CSV/XLSX, analysis configuration, and validation results in `release_scores_and_list/` |
+| `tree.ipynb` | `scanpy_analysis` | Build a host-aware hierarchical tree from ESM embeddings | `data/tree/tree.nwk` |
+| `MERL.ipynb` | `scanpy_analysis` | Reproduce and validate the 295-candidate multimodal evidence-ranked list from Table S4 calcium traces, Table S5 viability measurements, and Table S6 annotations | Batch/candidate assay scores, reproduced Table S6 CSV/XLSX, analysis configuration, and validation results in `outputs/merl/` |
 
 Run notebooks from the repository root or the `notebooks/` directory. Each notebook begins with its inputs, workflow, environment, and output behavior. Cells that launch training, model inference, MMseqs2, or exports can overwrite existing artifacts. For `MERL.ipynb`, set `CA_PATH`, `VIABILITY_PATH`, and `REFERENCE_PATH` to the corresponding supplementary Excel files before running.
 

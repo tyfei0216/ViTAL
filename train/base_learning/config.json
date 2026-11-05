@@ -8,7 +8,7 @@
         "seed": 1013,
         "filename": "{epoch}-{validate_acc:.4f}",
         "name":"final_logit", 
-        "logger_path":"/data2/tyfei/trainresults/ion_channels/logs/"
+        "logger_path":"logs/base_learning"
     },
     "augmentation": {
         "step_points": [
@@ -58,13 +58,13 @@
             0.15
         ],
         "pos": [
-            "/data/tyfei/datasets/ion_channel/Interpro_v2/kingdom/Eukaryota1_label.pkl_v2_1125.pkl"
+            "data/base_learning/positive.pkl"
         ],
         "neg": [
-            "/data2/tyfei/ionchannel_results/test_datasets/negative2.pkl"
+            "data/base_learning/negative.pkl"
         ],
         "test": [
-            "/data2/tyfei/ionchannel_results/test_datasets/tree.pkl"
+            "data/tree/tree.pkl"
         ],
         "required_labels": [
             "Voltage-gated",

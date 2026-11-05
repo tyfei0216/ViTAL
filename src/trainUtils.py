@@ -1,5 +1,4 @@
 import os
-import pickle
 
 import numpy as np
 import pytorch_lightning
@@ -12,6 +11,7 @@ from pytorch_lightning.profilers import PyTorchProfiler
 from torch.utils import tensorboard
 
 import callbacks
+import ioutils
 import models
 
 
@@ -162,18 +162,7 @@ def loadPretrainModel(configs) -> nn.Module:
 
 
 def loadPickle(path):
-    with open(
-        path,
-        "rb",
-    ) as f:
-
-        name = os.path.basename(path)
-        data = pickle.load(f)
-        for j in data:
-            j["origin"] = name
-            if "strcture_t" in j:
-                j["structure_t"] = j.pop("strcture_t")
-    return data
+    return ioutils.loadPickle(path)
 
 
 # the esm3 dataset is compatable with the esm2 version

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Replace machine-specific paths with a [repository-local data and output layout](docs/DATA_LAYOUT.md), including notebook inputs, example configurations, and logs.
+- Resolve configuration file paths relative to the repository root in all model command-line scripts; notebook subprocesses use their selected kernel's Python and the repository working directory.
+- Normalize legacy structure-track fields at dataset loading and sample processing without overwriting an existing `structure_t` value.
+- Clear saved notebook outputs that contain old machine paths or correspond to changed code cells.
 - Document the public final model at [tyfei216/ViTAL](https://huggingface.co/tyfei216/ViTAL), including a fixed download revision, SHA-256 checksum, architecture configuration, and prediction/embedding commands for `final_learning.pth`.
 - Add the version-specific Zenodo DOI to the software citation metadata.
 - Add the directly imported `matplotlib` dependency to the ESM/training environment requirements.
@@ -9,7 +13,7 @@
 - Clarify remaining data requirements, notebook environments, evaluation limitations, and [known implementation issues](docs/KNOWN_ISSUES.md).
 - Remove the stale saved Scanpy import error from `grouping.ipynb`; notebook source cells are unchanged.
 
-These changes do not modify Python source, notebook source cells, or experiment configurations. The correctness issues listed in the known-issues document remain unresolved. The existing GitHub/Zenodo 1.0 archive is unchanged.
+The portability changes update Python input handling, notebook paths, and example configuration paths. Model architecture, training objectives, and experiment hyperparameters are unchanged. The separate correctness issues listed in the known-issues document remain unresolved. The existing GitHub/Zenodo 1.0 archive is unchanged.
 
 ## 1.0 — 2026-11-04
 

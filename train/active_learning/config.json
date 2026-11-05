@@ -11,7 +11,7 @@
         },
         "filename": "{epoch}-{validate_list_loss:.2f}-{validate_acc:.4f}-{validate_corr:.4f}-{validate_auroc:.4f}",
         "name":"final_logit2", 
-        "logger_path":"/data2/yangziyue/Ion_channel/2025_esmc/logs/"
+        "logger_path":"logs/active_learning"
     },
     "augmentation": {
         "step_points": [
@@ -61,28 +61,28 @@
             0.15
         ],
         "pos": [
-            "/data/tyfei/datasets/ion_channel/Interpro_v2/kingdom/Eukaryota1_label.pkl_v2_1125.pkl"
+            "data/base_learning/positive.pkl"
         ],
         "neg": [
-            "/data2/tyfei/ionchannel_results/test_datasets/negative2.pkl"
+            "data/base_learning/negative.pkl"
         ],
         "test": [
-            "/data2/tyfei/ionchannel_results/test_datasets/tree.pkl"
+            "data/tree/tree.pkl"
         ],
         "train_list": [
-            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R1_finalscore_addcorr.pkl",
-            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R2_finalscore_addcorr.pkl",
-            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R3_finalscore_addcorr.pkl",
-            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R4_finalscore_addcorr.pkl",
-            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R5_finalscore_addcorr.pkl"
+            "data/active_learning/R1.pkl",
+            "data/active_learning/R2.pkl",
+            "data/active_learning/R3.pkl",
+            "data/active_learning/R4.pkl",
+            "data/active_learning/R5.pkl"
         ],
         "train_list_require_mle":[true,true,true,true,true],
         "val_list": [ 
-            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R1_finalscore_addcorr.pkl",
-            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R2_finalscore_addcorr.pkl",
-            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R3_finalscore_addcorr.pkl",
-            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R4_finalscore_addcorr.pkl",
-            "/data2/tyfei/ionchannel_results/figure/fig3/3000_tsne/20260202_new_activeData/data/20260521_SIlist/20260521_R5_finalscore_addcorr.pkl"
+            "data/active_learning/R1.pkl",
+            "data/active_learning/R2.pkl",
+            "data/active_learning/R3.pkl",
+            "data/active_learning/R4.pkl",
+            "data/active_learning/R5.pkl"
         ],
         "val_list_require_mle":[true,true,true,true,true],
         "list_size":20,
@@ -320,7 +320,7 @@
     },
 
     "active_learning": {
-            "checkpoint": "/mnt/hdd1/tyfei/ionchannel/trainresults/train_sup/try_final/train_for_all7/epoch=15-validate_acc=0.9909.ckpt",
+            "checkpoint": "train/base_learning/last.ckpt",
             "checkpoint_additional": ""
         }
 }

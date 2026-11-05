@@ -7,7 +7,6 @@ Example:
 """
 
 import argparse
-import json
 import os
 from pathlib import Path
 import sys
@@ -21,6 +20,7 @@ from torch.utils.data import DataLoader
 import testUtils
 import trainUtils
 import VirusDataset
+import ioutils
 
 
 def parse_args():
@@ -75,8 +75,7 @@ def main() -> None:
             f"config.json not found next to checkpoint: {config_path}"
         )
 
-    with open(config_path, "r") as f:
-        configs = json.load(f)
+    configs = ioutils.loadConfig(config_path)
 
     pretrain_model = trainUtils.loadPretrainModel(configs)
     # buildModel accepts an optional checkpoint path and will load weights

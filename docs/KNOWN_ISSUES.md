@@ -1,6 +1,6 @@
 # Known issues and workarounds
 
-These findings apply to GitHub release `1.0` and remain applicable while the implementation is unchanged. Documentation and dependency corrections do not resolve the code issues below. This list records review findings, not a full end-to-end validation of every workflow.
+The findings below were identified in GitHub release `1.0` and remain unresolved. Subsequent path-portability and structure-track normalization fixes do not resolve these separate implementation issues. This list records review findings, not a full end-to-end validation of every workflow.
 
 ## Prediction exports
 
@@ -34,7 +34,7 @@ The tree is derived from learned embeddings with a host-mismatch penalty; it sho
 
 - Configuration dictionaries shown in [`train.ipynb`](../notebooks/train.ipynb) are not saved by those cells. Its launch commands read the experiment's on-disk `config.json`; edit that file to change a run.
 - Optional embedding generation in `tree.ipynb` needs the `esm3_workflows` environment. Use `scanpy_analysis` for its later clustering cells, or generate embeddings separately first.
-- Original absolute dataset/output paths must be adjusted for the local system. A successful import does not establish that external inputs are available.
+- Inputs and outputs now use the repository-local directories described in [DATA_LAYOUT.md](DATA_LAYOUT.md). Supply the required external assets there or update the corresponding configuration. A successful import does not establish that inputs are available.
 
 The saved Scanpy import error in `grouping.ipynb` was removed as output cleanup. This does not indicate that the notebook was rerun successfully.
 
@@ -42,7 +42,7 @@ The saved Scanpy import error in `grouping.ipynb` was removed as output cleanup.
 
 The requirements specify minimum versions and are not an exact record of the original environments. Record resolved versions for reproducibility; compatibility with all newer releases is unverified. `requirements-esm.txt` now explicitly includes `matplotlib`, which prediction imports directly.
 
-The public `final_learning.pth` was inspected as a raw state dictionary, without a Lightning `hyper_parameters` wrapper. Keep its `.pth` extension so the existing loader takes the raw-state-dictionary branch. For inference, use the base-learning architecture configuration described in the README; the active-learning configuration otherwise loads an external initialization checkpoint first.
+The public `final_learning.pth` was inspected as a raw state dictionary, without a Lightning `hyper_parameters` wrapper. Keep its `.pth` extension so the existing loader takes the raw-state-dictionary branch. For inference, use the base-learning architecture configuration described in the README; the active-learning configuration otherwise loads `train/base_learning/last.ckpt` for initialization first.
 
 For other, full Lightning `.ckpt` files, [`torch.load` defaults to `weights_only=True` from PyTorch 2.6](https://docs.pytorch.org/docs/2.6/notes/serialization.html#torch-load-with-weights-only-true). Checkpoints containing the custom `IonclfConfig` object may require an explicit compatible loading policy. This risk has not been verified against the original experiment checkpoints; do not assume it also applies to the inspected raw `.pth` state dictionary.
 

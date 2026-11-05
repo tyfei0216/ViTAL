@@ -9,7 +9,6 @@ and a histogram to the output directory.
 """
 
 import argparse
-import json
 import os
 from pathlib import Path
 import sys
@@ -23,6 +22,7 @@ from torch.utils.data import DataLoader
 import testUtils
 import trainUtils
 import VirusDataset
+import ioutils
 
 
 def parseArgs() -> argparse.Namespace:
@@ -115,8 +115,7 @@ def run() -> None:
         os.makedirs(args.output)
 
     # Load experiment config and build model according to that config.
-    with open(os.path.join(args.path, "config.json"), "r") as f:
-        configs = json.load(f)
+    configs = ioutils.loadConfig(os.path.join(args.path, "config.json"))
     print("load model")
     pretrain_model = trainUtils.loadPretrainModel(configs)
 

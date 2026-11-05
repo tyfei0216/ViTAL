@@ -20,6 +20,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import trainUtils
+import ioutils
 
 
 def parseArgs() -> argparse.Namespace:
@@ -86,8 +87,7 @@ def run() -> None:
 
     args = parseArgs()
     path = args.path
-    with open(os.path.join(path, "config.json"), "r") as f:
-        configs = json.load(f)
+    configs = ioutils.loadConfig(os.path.join(path, "config.json"))
     json_formatted_str = json.dumps(configs, indent=2)
     print("fetch config from ", os.path.join(path, "config.json"))
     print("--------")
