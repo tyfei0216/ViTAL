@@ -1,10 +1,10 @@
-# ViTAL
+# Viroporin discovery with Transformer-based Active Learning
 
 [![DOI](assets/zenodo-doi.svg)](https://doi.org/10.5281/zenodo.23954400)
 
 The final model weights are available on [Hugging Face: tyfei216/ViTAL](https://huggingface.co/tyfei216/ViTAL). The [version 1.0 source archive](https://doi.org/10.5281/zenodo.23954401) and [software citation metadata](CITATION.cff) identify the archived code release. See the [release notes](CHANGELOG.md) and [known issues and workarounds](docs/KNOWN_ISSUES.md) when reproducing results.
 
-ViTAL (Viroporin discovery by protein language models (Transformers) and Active Learning) is the computational workflow accompanying the manuscript **“Active learning with a protein language model expands the viral ion channel repertoire.”** It combines ESM/ESMC feature extraction, PyTorch Lightning training, checkpoint-based prediction, sequence grouping, transmembrane-segment comparison, multimodal evidence ranking, and embedding-derived tree construction.
+ViTAL (Viroporin discovery with Transformer-based Active Learning) is the computational workflow accompanying the manuscript **“Active learning with a protein language model expands the viral ion channel repertoire.”** It combines ESM/ESMC feature extraction, PyTorch Lightning training, checkpoint-based prediction, sequence grouping, transmembrane-segment comparison, multimodal evidence ranking, and embedding-derived tree construction.
 
 The project supports:
 
