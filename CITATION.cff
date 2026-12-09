@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "ViTAL: Viroporin discovery with Transformer-based Active Learning"
+title: "ViTAL: Viroporin discovery by protein language models (Transformers) and Active Learning"
 version: 1.0.0
 date-released: 2026-11-04
 type: software

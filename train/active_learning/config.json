@@ -320,7 +320,7 @@
     },
 
     "active_learning": {
-            "checkpoint": "train/base_learning/last.ckpt",
+            "checkpoint": "train/active_learning/final_learning.pth",
             "checkpoint_additional": ""
         }
 }

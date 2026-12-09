@@ -5,16 +5,20 @@
 - Replace machine-specific paths with a [repository-local data and output layout](docs/DATA_LAYOUT.md), including notebook inputs, example configurations, and logs.
 - Resolve configuration file paths relative to the repository root in all model command-line scripts; notebook subprocesses use their selected kernel's Python and the repository working directory.
 - Normalize legacy structure-track fields at dataset loading and sample processing without overwriting an existing `structure_t` value.
-- Fix `scripts/test.py` to preserve sequence IDs in prediction CSVs and apply `--num` consistently to predictions and identifiers.
 - Clear saved notebook outputs that contain old machine paths or correspond to changed code cells.
+- Fix `scripts/test.py` to preserve sequence IDs in prediction CSVs and apply `--num` consistently to predictions and identifiers.
+- Fix `scripts/get_embed.py` CLI usage documentation and preserve 2D CSV output for single-sequence inputs.
+- Fix epoch bookkeeping in `src/models.py` and the callback type annotation in `src/callbacks.py`. Preserve the original training initialization order for reproduction of the reported runs.
+- Pass condensed pairwise distances to the linkage routine in `notebooks/tree.ipynb` and preserve the existing iTOL display branch lengths.
+- Align notebook kernels with `esm3_workflows` and `scanpy_analysis`. Use the notebook kernel's PATH to locate MMseqs2 instead of assuming a named fallback environment.
+- Update `notebooks/MERL.ipynb` terminology to `IonImbalanceScore`, `MembranePerturbationScore`, and `OligomericStructureScore` while preserving version 4 Table S6 headers on validation and export.
 - Document the public final model at [tyfei216/ViTAL](https://huggingface.co/tyfei216/ViTAL), including a fixed download revision, SHA-256 checksum, architecture configuration, and prediction/embedding commands for `final_learning.pth`.
 - Add the version-specific Zenodo DOI to the software citation metadata.
 - Add the directly imported `matplotlib` dependency to the ESM/training environment requirements.
 - Include a two-sequence synthetic FASTA for a small input/output workflow check.
-- Clarify remaining data requirements, notebook environments, evaluation limitations, and [known implementation issues](docs/KNOWN_ISSUES.md).
-- Remove the stale saved Scanpy import error from `grouping.ipynb`; notebook source cells are unchanged.
+- Clarify remaining data requirements, notebook environments, evaluation limitations, and [known issues and workarounds](docs/KNOWN_ISSUES.md).
 
-The portability changes update Python input handling, notebook paths, and example configuration paths. Model architecture, training objectives, and experiment hyperparameters are unchanged. The separate correctness issues listed in the known-issues document remain unresolved. The existing GitHub/Zenodo 1.0 archive is unchanged.
+The existing GitHub/Zenodo 1.0 archive is unchanged. Model architecture and experiment hyperparameters in the example configurations remain unchanged; see `docs/KNOWN_ISSUES.md` for remaining evaluation-configuration and external-asset notes.
 
 ## 1.0 — 2026-11-04
 

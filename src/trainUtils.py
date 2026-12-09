@@ -635,15 +635,18 @@ def buildModel(
         and len(configs["active_learning"]["checkpoint"]) > 0
     ):
         t = torch.load(configs["active_learning"]["checkpoint"], map_location="cpu")
-        model.load_state_dict(t["state_dict"], strict=False)
-        gs = t["global_step"]
-        if "unfreeze" in configs["pretrain_model"]:
-            t = configs["pretrain_model"]["unfreeze"]["steps"]
-            idx = np.argsort(t)
-            idx = filter(lambda x: t[x] < gs, idx)
-            model.load_freeze = [
-                configs["pretrain_model"]["unfreeze"]["layers"][i] for i in idx
-            ]
+        if configs["active_learning"]["checkpoint"].endswith(".ckpt"):
+            model.load_state_dict(t["state_dict"], strict=False)
+            gs = t["global_step"]
+            if "unfreeze" in configs["pretrain_model"]:
+                t = configs["pretrain_model"]["unfreeze"]["steps"]
+                idx = np.argsort(t)
+                idx = filter(lambda x: t[x] < gs, idx)
+                model.load_freeze = [
+                    configs["pretrain_model"]["unfreeze"]["layers"][i] for i in idx
+                ]
+        else:
+            model.load_state_dict(t, strict=False)
 
     if (
         "active_learning" in configs

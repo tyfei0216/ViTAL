@@ -37,7 +37,7 @@ The environments support:
 
 Run the optional embedding-generation cell in `tree.ipynb` using `esm3_workflows`, then switch to `scanpy_analysis` for clustering, or generate embeddings separately with `scripts/get_embed.py`. The analysis environment does not install the model inference dependencies.
 
-Select the matching environment when opening a notebook. Some notebooks retain the original kernel names `esm3`, `nextstrain`, or `Python 3`; reselect `esm3_workflows` or `scanpy_analysis` as appropriate. `requirements.txt` remains a combined dependency inventory; use the environment-specific files for installation.
+Select the matching environment when opening a notebook (`esm3_workflows` or `scanpy_analysis`). `requirements.txt` remains a combined dependency inventory; use the environment-specific files for installation.
 
 MMseqs2 is an external executable used by the grouping and transmembrane notebooks. It is not installed by `pip`; install it in the `scanpy_analysis` environment with conda:
 
@@ -67,7 +67,7 @@ ViTAL/
 │   ├── train.ipynb             # Base and active-learning training workflows
 │   ├── Transmembrane_compare.ipynb
 │   │                            # TM-segment similarity analysis
-│   ├── tree.ipynb              # Build Newick tree from embeddings + metadata
+│   ├── tree.ipynb              # Build Newick tree from embeddings + Table S1
 │   └── MERL.ipynb              # Reproduce multimodal evidence-ranked list
 ├── scripts/
 │   ├── esmc_feature.py         # FASTA -> ESMC token/features pickle
@@ -84,7 +84,8 @@ ViTAL/
 │   ├── base_learning/config.json
 │   └── active_learning/config.json
 ├── examples/example.fasta       # Synthetic inputs for a small workflow check
-├── docs/KNOWN_ISSUES.md         # Implementation limitations and workarounds
+├── docs/DATA_LAYOUT.md          # Expected local data and output directories
+├── docs/KNOWN_ISSUES.md         # Remaining limitations and workarounds
 ├── CHANGELOG.md                # Archived release and unreleased changes
 ├── CITATION.cff                # Software citation and version 1.0.0 metadata
 ├── requirements-esm.txt        # ESMC/training environment dependencies
@@ -96,9 +97,28 @@ ViTAL/
 
 ## Data Expectations
 
+### Published datasets
+
+The ViTAL dataset release contains 29,828 annotated positive base-learning records, the 3,358-record active-learning pool, and 295 candidate records across five active-learning rounds. Counts and provenance are documented in the dataset card. The inventory below was checked against the [Hugging Face dataset release](https://huggingface.co/datasets/tyfei216/ViTAL_datasets/tree/aadead3c2e5b3f907892429d8f61ee6975dbd935).
+
+| Release files | Records | Contents |
+| --- | ---: | --- |
+| `base_learning/Archaea.pkl` | 210 | Archaeal ion-channel records |
+| `base_learning/Bacteria.pkl` | 3,959 | Bacterial ion-channel records |
+| `base_learning/Eukaryota.part01.pkl` through `Eukaryota.part04.pkl` | 25,396 | One eukaryotic ion-channel dataset distributed in four binary parts |
+| `base_learning/Viruses.pkl` | 263 | Viral ion-channel reference records |
+| `active_learning/active_learning.pkl` | 3,358 | Full active-learning pool corresponding to Table S1 |
+| `active_learning/R1.pkl` | 61 | Round 1 candidate records |
+| `active_learning/R2.pkl` | 57 | Round 2 candidate records |
+| `active_learning/R3.pkl` | 59 | Round 3 candidate records |
+| `active_learning/R4.pkl` | 58 | Round 4 candidate records |
+| `active_learning/R5.pkl` | 60 | Round 5 candidate records |
+
+The dataset files total approximately 7.15 GB. The four eukaryotic parts belong to a single pickle. The release includes `base_learning/SHA256SUMS` and `reconstruct_eukaryota.py` for that archive. The manuscript workbooks, negative base-learning samples, model checkpoints, and analysis intermediates are separate assets. Only deserialize pickle files from sources you trust.
+
 ### Manuscript source data
 
-The source tables are the version 4 supplementary tables accompanying the manuscript. Each notebook also states its sources in its opening section. These workbooks are not bundled in this repository or the Hugging Face model repository; a public manuscript/supplement download link is not yet recorded here. Obtain the corresponding workbook version before attempting the analyses below.
+The published dataset inventory corresponds to version 7 of the manuscript's supplementary tables. The notebooks also document their analysis-specific inputs, including the version 4 workbooks used as the MERL reference. Obtain the workbook version specified for the analysis you are reproducing. The supplementary workbooks are separate from the Git and Hugging Face releases.
 
 | Notebook/workflow | Released source or result data |
 | --- | --- |
@@ -108,7 +128,7 @@ The source tables are the version 4 supplementary tables accompanying the manusc
 | `MERL.ipynb` | Tables S4 (Ca²⁺ traces), S5 (viability), and S6 (annotations/ranking); candidate sequences are in Table S1 |
 | `grouping.ipynb` | Table S8, sheets `high_scoring_candidates` and `group_summary`; intermediate FASTA, H5AD, CSV, and alignment files are derived artifacts |
 | `Transmembrane_compare.ipynb` | Candidate/group inputs from Table S8 and channel annotations from Table S1; final matrices are released in Table S9 |
-| `tree.ipynb` | Underlying sequences are cross-referenced to Table S1 and, for high-scoring candidates, Table S8; tree-specific checkpoints, metadata, embeddings, and Newick files are not included in Tables S1–S12 |
+| `tree.ipynb` | Table S1, sheet `activeLearningDataset`, supplies identifiers and host annotations. The Hub release includes the active-learning pool. The tree also requires a separate row-aligned embedding matrix. |
 
 The supplementary workbooks contain source tables and final results, not every intermediate model feature, checkpoint, or analysis artifact. The configured pickle datasets are model-ready derivatives of these sources.
 
@@ -125,11 +145,13 @@ Most training/testing scripts expect a list of dictionaries, commonly with field
 
 ### External assets
 
-The final model weights are distributed separately through [Hugging Face](https://huggingface.co/tyfei216/ViTAL); download instructions are provided below. A small [synthetic example FASTA](examples/example.fasta) is included for checking the input/output workflow. Manuscript FASTA datasets, model-ready pickles, and tree metadata must be supplied separately. Configuration paths and notebook inputs use portable repository-local directories; see the [data and output layout](docs/DATA_LAYOUT.md) for the expected files. Place the required assets there or edit the relevant configuration for your datasets. Full manuscript reproduction also requires the supplementary tables, derived datasets, and the original experiment-specific checkpoints and metadata.
+The source repository includes a small synthetic FASTA for checking the input/output workflow. Full manuscript reproduction also requires the supplementary workbooks and the original experiment-specific checkpoints, metadata, and derived assets. See the [synthetic example](examples/example.fasta) and [data and output layout](docs/DATA_LAYOUT.md).
 
 ### Download the released model
 
 The model repository provides `final_learning.pth` (27,273,553 bytes), a raw PyTorch state dictionary containing the classifier, LoRA adapters, and other saved model parameters. It omits frozen ESMC backbone parameters; the workflow also loads the pretrained `esmc_600m` backbone through the `esm` package, requiring access to its model files or an existing local cache. This `.pth` file is intended for inference and embedding export; it is not a Lightning training-resume checkpoint.
+
+The repository also provides `base_learning.pth`. The base-learning model is only for demonstration and data reproducibility.
 
 For a reproducible download, use the inspected Hugging Face revision rather than the moving `main` branch:
 
@@ -147,7 +169,7 @@ The file's SHA-256 checksum is:
 1c82889bbe9956d395ca3a0221a2788387f0368c31c2630b1668494ceebb93e7
 ```
 
-The copied base-learning configuration supplies the `esmc_600m` architecture, classifier dimensions, auxiliary-label order, and LoRA settings used to construct the model. The saved tensor names and dimensions were inspected against these settings; end-to-end GPU inference has not been revalidated as part of these updates. The training-data paths in this configuration are not read by prediction or embedding export. Use this configuration for the examples below: the active-learning configuration otherwise tries to load `train/base_learning/last.ckpt` for initialization before loading the requested weights. Keep the `.pth` extension, since the loader handles `.pth` state dictionaries and `.ckpt` Lightning checkpoints differently.
+The copied base-learning configuration supplies the `esmc_600m` architecture, classifier dimensions, auxiliary-label order, and LoRA settings used to construct the model. The saved tensor names and dimensions were inspected against these settings. End-to-end GPU inference remains unverified for this checkout. Keep the `.pth` extension, since the loader handles `.pth` state dictionaries and `.ckpt` Lightning checkpoints differently.
 
 ### Config format
 
@@ -253,7 +275,7 @@ The example writes `models/vital/final_learning_Viruses.esmc.csv`. Preserve the 
 
 Run notebooks from the repository root or the `notebooks/` directory. Each notebook begins with its inputs, workflow, environment, and output behavior. Cells that launch training, model inference, MMseqs2, or exports can overwrite existing artifacts. For `MERL.ipynb`, set `CA_PATH`, `VIABILITY_PATH`, and `REFERENCE_PATH` to the corresponding supplementary Excel files before running.
 
-The example training configurations fit all labeled samples and reuse some samples for validation; their validation metrics are training diagnostics rather than held-out performance estimates. For independent evaluation, prepare disjoint training/evaluation data and separate active-learning lists. Also note that configuration dictionaries displayed in `train.ipynb` are not written to disk: edit the experiment's `config.json` before launching its training cell. The tree notebook has known distance-input and branch-length issues; review [the documented limitations](docs/KNOWN_ISSUES.md) before using its output for interpretation.
+The example training configurations fit all labeled samples and reuse some samples for validation; their validation metrics are training diagnostics rather than held-out performance estimates. For independent evaluation, prepare disjoint training/evaluation data and separate active-learning lists. Also note that configuration dictionaries displayed in `train.ipynb` are not written to disk: edit the experiment's `config.json` before launching its training cell. Review [known issues and workarounds](docs/KNOWN_ISSUES.md) for remaining evaluation and external-asset notes.
 
 ## License
 

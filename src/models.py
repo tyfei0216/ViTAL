@@ -1,4 +1,3 @@
-import esm
 import numpy as np
 import pytorch_lightning as L
 import torch
@@ -542,8 +541,8 @@ class IonBaseclf(L.LightningModule):
             q = self.additional_label_weights[None, :].repeat(y_pre1.shape[0], 1)
             qq = self.pos_weights[None, :].repeat(y_pre1.shape[0], 1)
             q[y2 < 0] = 0.0
-            q.require_grad_ = False
-            qq.require_grad_ = False
+            q.requires_grad_(False)
+            qq.requires_grad_(False)
             qq[y2 < 0.5] = 1.0
             # print(qq)
             # print(y2)
@@ -556,7 +555,7 @@ class IonBaseclf(L.LightningModule):
             if self.focal_gamma is not None:
                 pt = y_pre2.detach() * y2 + (1 - y_pre2.detach()) * (1 - y2)
                 qqq = (1 - pt) ** self.focal_gamma
-                qqq.require_grad_ = False
+                qqq.requires_grad_(False)
                 loss1_a = F.binary_cross_entropy(
                     y_pre2,
                     y2.float(),
@@ -832,7 +831,7 @@ class IonBaseclf(L.LightningModule):
         #     loss_mle = torch.stack(loss_mle).mean()
         #     return (loss.item(), loss_mle.item()), self.acc(scores, y).cpu().item()
 
-    def on_training_epoch_end(self):
+    def on_train_epoch_end(self):
 
         losses = self._common_epoch_end(self.training_step_outputs)
 
@@ -847,7 +846,7 @@ class IonBaseclf(L.LightningModule):
                 for i in losses:
                     d["train_" + i] = losses[i]
             # d["train_acc"] = acc
-            self.self.log_dict(
+            self.log_dict(
                 d,
                 on_step=False,
                 on_epoch=True,

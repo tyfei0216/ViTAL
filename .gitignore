@@ -20,10 +20,10 @@ ENV/
 .ipynb_checkpoints/
 
 # Testing and coverage
-/tests/
 .pytest_cache/
 .coverage
 htmlcov/
+tests/
 
 # Build and packaging
 build/

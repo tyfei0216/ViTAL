@@ -24,7 +24,7 @@ class LambdaUpdate(L.Callback):
         trainer: L.Trainer,
         pl_module: models.IonBaseclf,
         outputs: torch.Tensor | Mapping[str, Any] | None,
-        batch: torch.Any,
+        batch: Any,
         batch_idx: int,
     ) -> None:
         self.outputs.append(pl_module.training_step_outputs[-1])

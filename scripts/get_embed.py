@@ -3,7 +3,7 @@
 Extract embeddings for a single checkpoint and a single input dataset.
 
 Example:
-    python scripts/get_embed.py -i data/Viruses.esmc.pkl -c train/base_learning/last.ckpt -d 0
+    python scripts/get_embed.py -p train/base_learning -i example.pkl -c example.ckpt
 """
 
 import argparse
@@ -46,7 +46,7 @@ def parse_args():
         "-c",
         "--checkpoint",
         required=True,
-        help="Path to the model checkpoint file (.ckpt). The script will look for config.json in the same directory.",
+        help="Path to the checkpoint file. The experiment directory supplies config.json.",
     )
     parser.add_argument(
         "-d",
@@ -72,7 +72,7 @@ def main() -> None:
     config_path = os.path.join(p, "config.json")
     if not os.path.exists(config_path):
         raise FileNotFoundError(
-            f"config.json not found next to checkpoint: {config_path}"
+            f"config.json not found in the experiment directory: {config_path}"
         )
 
     configs = ioutils.loadConfig(config_path)
@@ -94,7 +94,10 @@ def main() -> None:
     # prefer using model.esm_model when available
     esm_model = getattr(model, "esm_model", model)
     embed3, _ = testUtils.getEmbeddings(esm_model, dl, device, 500000, "esmc", "mean")
-    q = np.array(embed3).squeeze()
+    if embed3:
+        matrix = np.concatenate([np.atleast_2d(e) for e in embed3], axis=0)
+    else:
+        matrix = np.empty((0, 0))
 
     if args.output is not None:
         out_path = args.output
@@ -106,7 +109,7 @@ def main() -> None:
         out_path = os.path.join(p, f"{ckpt_base}_{inp_base}.csv")
 
     print("saving embeddings to", out_path)
-    np.savetxt(out_path, q, delimiter=",")
+    np.savetxt(out_path, matrix, delimiter=",")
 
 
 if __name__ == "__main__":
