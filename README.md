@@ -224,7 +224,7 @@ This writes:
 - prediction CSV (`<dataset>_<checkpoint>.csv`)
 - histogram image (`<dataset>_<checkpoint>.png`)
 
-With the example filenames, the outputs are `data/Viruses.esmc_final_learning.csv` and `data/Viruses.esmc_final_learning.png`. In the current release, the CSV omits sequence IDs; retain the input pickle and its row order to map predictions back to sequences. Avoid `--num` with ID-bearing input datasets because truncated predictions can fail during ID assignment. See [prediction export limitations](docs/KNOWN_ISSUES.md#prediction-exports).
+With the example filenames, the outputs are `data/Viruses.esmc_final_learning.csv` and `data/Viruses.esmc_final_learning.png`. When the input pickle contains `id` fields, the prediction CSV preserves `id` as the first column, including when `--num` is used to evaluate a prefix subset. See [known issues and workarounds](docs/KNOWN_ISSUES.md) for remaining notes on embedding exports and evaluation configurations.
 
 ### 4) Export embeddings from a checkpoint
 

@@ -139,8 +139,9 @@ def run() -> None:
     # Load input dataset (pickle created by feature extraction) and wrap it.
     print("load dataset")
     testdata = trainUtils.loadPickle(args.input)
+    eval_records = testdata[: args.num]
     test_set = VirusDataset.ESM3MultiTrackDatasetTEST(
-        testdata, tracks=args.tracks, trunc=args.num
+        eval_records, tracks=args.tracks
     )
     dl = DataLoader(test_set, batch_size=1, shuffle=False)
 
@@ -152,11 +153,8 @@ def run() -> None:
     L.seed_everything(configs["train"]["seed"])
     df, pre = testUtils.resultDataframe(res, configs)
 
-    # If the input contains IDs, attach them and set as index for output CSV.
-    if "id" in testdata[0]:
-        ids = [d["id"] for d in testdata]
-        df["id"] = ids
-        df = df.set_index("id")
+    # Attach IDs from the same evaluated subset and export them as the first column.
+    df, has_ids = testUtils.addPredictionIds(df, eval_records)
 
     # Save a histogram of predictions and the CSV of per-sample outputs.
     plt.hist(pre)
@@ -168,7 +166,7 @@ def run() -> None:
         os.path.join(
             args.output, "%s_%s.csv" % (dataset_basename, checkpoint_basename)
         ),
-        index=False,
+        index=has_ids,
     )
 
 

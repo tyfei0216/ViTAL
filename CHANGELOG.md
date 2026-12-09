@@ -5,6 +5,7 @@
 - Replace machine-specific paths with a [repository-local data and output layout](docs/DATA_LAYOUT.md), including notebook inputs, example configurations, and logs.
 - Resolve configuration file paths relative to the repository root in all model command-line scripts; notebook subprocesses use their selected kernel's Python and the repository working directory.
 - Normalize legacy structure-track fields at dataset loading and sample processing without overwriting an existing `structure_t` value.
+- Fix `scripts/test.py` to preserve sequence IDs in prediction CSVs and apply `--num` consistently to predictions and identifiers.
 - Clear saved notebook outputs that contain old machine paths or correspond to changed code cells.
 - Document the public final model at [tyfei216/ViTAL](https://huggingface.co/tyfei216/ViTAL), including a fixed download revision, SHA-256 checksum, architecture configuration, and prediction/embedding commands for `final_learning.pth`.
 - Add the version-specific Zenodo DOI to the software citation metadata.

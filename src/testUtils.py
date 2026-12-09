@@ -191,6 +191,21 @@ def ERcorrelation(path, col="experiment_1"):
     return df
 
 
+def addPredictionIds(df, records):
+    """Attach row-aligned record IDs and report whether they should be exported."""
+    has_ids = bool(records) and "id" in records[0]
+    if not has_ids:
+        return df, False
+    if len(df) != len(records):
+        raise ValueError(
+            f"Prediction/ID count mismatch: predictions={len(df)}, IDs={len(records)}"
+        )
+
+    df = df.copy()
+    df["id"] = [record["id"] for record in records]
+    return df.set_index("id"), True
+
+
 def resultDataframe(res, configs):
 
     if isinstance(res[0], tuple):

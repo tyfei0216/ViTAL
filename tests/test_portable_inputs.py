@@ -6,11 +6,14 @@ import sys
 import tempfile
 import unittest
 
+import pandas as pd
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 import ioutils
+import testUtils
 
 
 class ConfigPathTests(unittest.TestCase):
@@ -120,6 +123,35 @@ class StructureTrackTests(unittest.TestCase):
         self.assertTrue(all("strcture_t" not in sample for sample in loaded))
         self.assertTrue(all(sample["origin"] == "records.pkl" for sample in loaded))
         self.assertEqual(loaded[2]["seq_t"], [0, 1])
+
+
+class PredictionExportTests(unittest.TestCase):
+    def test_truncated_prediction_csv_preserves_matching_ids(self):
+        records = [{"id": "seq-a"}, {"id": "seq-b"}, {"id": "seq-c"}]
+        eval_records = records[:2]
+        predictions = pd.DataFrame({"prediction": [0.9, 0.1]})
+
+        exported, has_ids = testUtils.addPredictionIds(predictions, eval_records)
+        csv = exported.to_csv(index=has_ids)
+
+        self.assertTrue(has_ids)
+        self.assertEqual(csv.splitlines()[0], "id,prediction")
+        self.assertEqual(exported.index.tolist(), ["seq-a", "seq-b"])
+        self.assertEqual(exported["prediction"].tolist(), [0.9, 0.1])
+
+    def test_prediction_csv_without_input_ids_has_no_index_column(self):
+        predictions = pd.DataFrame({"prediction": [0.9, 0.1]})
+
+        exported, has_ids = testUtils.addPredictionIds(predictions, [{}, {}])
+
+        self.assertFalse(has_ids)
+        self.assertEqual(exported.to_csv(index=has_ids).splitlines()[0], "prediction")
+
+    def test_prediction_id_count_mismatch_is_rejected(self):
+        predictions = pd.DataFrame({"prediction": [0.9]})
+
+        with self.assertRaisesRegex(ValueError, "predictions=1, IDs=2"):
+            testUtils.addPredictionIds(predictions, [{"id": "seq-a"}, {"id": "seq-b"}])
 
 
 if __name__ == "__main__":

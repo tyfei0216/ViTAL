@@ -2,13 +2,9 @@
 
 The findings below were identified in GitHub release `1.0` and remain unresolved. Subsequent path-portability and structure-track normalization fixes do not resolve these separate implementation issues. This list records review findings, not a full end-to-end validation of every workflow.
 
-## Prediction exports
+## Embedding exports
 
-In [`scripts/test.py`](../scripts/test.py), sequence IDs are moved to the dataframe index and then excluded by `to_csv(index=False)`. Prediction rows retain input order for the documented single-GPU command, but the saved CSV has no identifier column. Preserve the exact input pickle and its ordered IDs alongside the CSV. Do not align predictions to a separately reordered sequence table by position.
-
-The `--num` option truncates predictions without truncating the IDs assigned afterward. With ID-bearing inputs, this can raise a length-mismatch error. For a subset prediction, prepare a separate input pickle containing only that subset and omit `--num`.
-
-Embedding exports also omit identifiers. Preserve the row-aligned input IDs with every exported embedding matrix.
+In [`scripts/get_embed.py`](../scripts/get_embed.py), exported embedding CSVs are raw numeric matrices without a sequence-identifier column. Preserve the exact input pickle and its row-aligned IDs alongside every exported embedding matrix.
 
 ## Evaluation configurations
 
