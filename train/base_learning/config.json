@@ -5,9 +5,9 @@
         "batch_size": 1,
         "accumulate_grad_batches": 8,
         "gradient_clip_val":1.0,
-        "seed": 1013,
+        "seed": 1509,
         "filename": "{epoch}-{validate_acc:.4f}",
-        "name":"final_logit", 
+        "name":"base_learning",
         "logger_path":"logs/base_learning"
     },
     "augmentation": {
@@ -35,18 +35,24 @@
         "all_for_train":true,
         "dataset_train_sample": [
             [
-                100
+                50,
+                250,
+                500,
+                50
             ],
             [
-                80
+                850
             ]
         ],
         "dataset_val_sample": [
             [
-                100
+                5,
+                25,
+                50,
+                5
             ],
             [
-                80
+                85
             ]
         ],
         "seed": 1509,
@@ -58,13 +64,16 @@
             0.15
         ],
         "pos": [
-            "data/base_learning/positive.pkl"
+            "Archaea.pkl",
+            "Bacteria.pkl",
+            "Eukaryota.pkl",
+            "Viruses.pkl"
         ],
         "neg": [
-            "data/base_learning/negative.pkl"
+            "negative.pkl"
         ],
         "test": [
-            "data/tree/tree.pkl"
+            "active_learning.pkl"
         ],
         "required_labels": [
             "Voltage-gated",

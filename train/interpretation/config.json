@@ -1,0 +1,313 @@
+{
+    "train": {
+        "save": 16,
+        "epoch": 16,
+        "batch_size": 1,
+        "accumulate_grad_batches": 8,
+        "gradient_clip_val":1.0,
+        "seed": 1509,
+        "filename": "{epoch}-{validate_acc:.4f}",
+        "name":"interpretation_learning",
+        "logger_path":"logs/interpretation_learning"
+    },
+    "augmentation": {
+        "step_points": [
+            -1
+        ],
+        "maskpp":[
+            0.5
+        ],
+        "maskp": [
+            0.15
+        ],
+        "maskpc": [
+            -1
+        ],
+        "crop": [
+            0.3
+        ],
+        "tracks": {
+            "seq_t": 1.0
+        }
+    },
+    "dataset": {
+        "type": "balancedesm3",
+        "all_for_train":true,
+        "dataset_train_sample": [
+            [
+                50,
+                250,
+                500,
+                50
+            ],
+            [
+                850
+            ]
+        ],
+        "dataset_val_sample": [
+            [
+                5,
+                25,
+                50,
+                5
+            ],
+            [
+                85
+            ]
+        ],
+        "seed": 1509,
+        "tracks": [
+            "seq_t"
+        ],
+        "train_test_ratio": [
+            0.85,
+            0.15
+        ],
+        "pos": [
+            "Archaea.pkl",
+            "Bacteria.pkl",
+            "Eukaryota.pkl",
+            "Viruses.pkl"
+        ],
+        "neg": [
+            "negative.pkl"
+        ],
+        "test": [
+            "active_learning.pkl"
+        ],
+        "required_labels": [
+            "Voltage-gated",
+            "Ligand-gated",
+            "Mechanically-gated",
+            "Other gating",
+            "plasma membrane",
+            "endoplasmic reticulum",
+            "endosome",
+            "apical membrane",
+            "golgi",
+            "mitochondria",
+            "lysosome",
+            "K+",
+            "Ca2+",
+            "Na+",
+            "Mg2+",
+            "Cl-",
+            "H+",
+            "Zn2+",
+            "F-",
+            "Selectivity"
+        ]
+    },
+    "pretrain_model": {
+        "model": "esmc_600m",
+        "unlock_norm_weights": true,
+        "unfix_layers": ["sequence_head"],
+        "add_lora": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35
+        ],
+        "rank": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            8,
+            8,
+            8,
+            16,
+            16,
+            32
+        ],
+        "alpha": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            16,
+            16,
+            16,
+            32,
+            32,
+            64
+        ]
+    },
+    "model": {
+        "type": "esmc",
+        "params": {
+            "stage": "base_learning",
+            "addadversial": false,
+            "weight_decay": 0.005,
+            "step_lambda": 1.0,
+            "lambda_ini": 0.00,
+            "lambda_thres": [
+                0.9,
+                0.95
+            ],
+            "max_lambda": 3,
+            "lr": 1e-4,
+            "lr_backbone": 1e-5,
+            "clf": "linear",
+            "clf_params": {
+                "input_dim": 1152,
+                "take_embed": "first",
+                "hidden_layer": 3,
+                "dropout": 0.2,
+                "p0": 0.2
+            },
+            "addition_clf": "linear",
+            "addition_clf_params": {
+                "input_dim": 1152,
+                "take_embed": "first",
+                "hidden_layer": 3,
+                "p0": 0.2,
+                "dropout": 0.2,
+                "output_dim": 20
+            },
+            "dis": "linear",
+            "additional_label_weights": [
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1,
+                0.1
+            ],
+            "weight_step": 1.2,
+            "weight_max": 15,
+            "pos_weights": [
+                3.41868370e+00,
+                2.88666607e-01,
+                1.64820701e+01,
+                6.61601278e+00,
+                5.89440427e-02,
+                1.69878407e+01,
+                2.39279489e+01,
+                2.54331485e+01,
+                2.20139175e+02,
+                1.81266161e+01,
+                1.38742671e+02,
+                7.39982154e-01,
+                1.75607092e+00,
+                1.57308223e+00,
+                2.08973713e+00,
+                6.84152806e+00,
+                2.46590725e+00,
+                2.62584517e+00,
+                1.14027175e+01,
+                5.88629943e-01
+            ],
+            "dis_params": {
+                "input_dim": 1152,
+                "take_embed": "first",
+                "hidden_layer": 1,
+                "layer_norm": true
+            },
+            "list_freq": -0.1,
+            "mean_target": 0.2,
+            "std_target": 0.2,
+            "logits":-1.0,
+            "mask_weight":0.0,
+            "cache_list": false
+        }
+    }
+}

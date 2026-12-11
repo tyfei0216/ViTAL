@@ -1,16 +1,12 @@
 {
     "train": {
-        "save": 20,
-        "epoch": 20,
+        "save": 8,
+        "epoch": 8,
         "batch_size": 1,
         "accumulate_grad_batches": 8,
         "seed": 1509,
-        "strategy": {
-            "warmup": 2000,
-            "check": 500
-        },
         "filename": "{epoch}-{validate_list_loss:.2f}-{validate_acc:.4f}-{validate_corr:.4f}-{validate_auroc:.4f}",
-        "name":"final_logit2", 
+        "name":"active_learning",
         "logger_path":"logs/active_learning"
     },
     "augmentation": {
@@ -38,18 +34,30 @@
         "all_for_train":true,
         "dataset_train_sample": [
             [
-                100
+                25,
+                25,
+                25,
+                25
             ],
             [
-                80
+                5,
+                5,
+                5,
+                5
             ]
         ],
         "dataset_val_sample": [
             [
-                100
+                15,
+                15,
+                15,
+                15
             ],
             [
-                80
+                15,
+                15,
+                15,
+                15
             ]
         ],
         "seed": 1509,
@@ -61,28 +69,31 @@
             0.15
         ],
         "pos": [
-            "data/base_learning/positive.pkl"
+            "Archaea.pkl",
+            "Bacteria.pkl",
+            "Eukaryota.pkl",
+            "Viruses.pkl"
         ],
         "neg": [
-            "data/base_learning/negative.pkl"
+            "negative.pkl"
         ],
         "test": [
-            "data/tree/tree.pkl"
+            "active_learning.pkl"
         ],
         "train_list": [
-            "data/active_learning/R1.pkl",
-            "data/active_learning/R2.pkl",
-            "data/active_learning/R3.pkl",
-            "data/active_learning/R4.pkl",
-            "data/active_learning/R5.pkl"
+            "R1.pkl",
+            "R2.pkl",
+            "R3.pkl",
+            "R4.pkl",
+            "R5.pkl"
         ],
         "train_list_require_mle":[true,true,true,true,true],
         "val_list": [ 
-            "data/active_learning/R1.pkl",
-            "data/active_learning/R2.pkl",
-            "data/active_learning/R3.pkl",
-            "data/active_learning/R4.pkl",
-            "data/active_learning/R5.pkl"
+            "R1.pkl",
+            "R2.pkl",
+            "R3.pkl",
+            "R4.pkl",
+            "R5.pkl"
         ],
         "val_list_require_mle":[true,true,true,true,true],
         "list_size":20,
@@ -320,7 +331,7 @@
     },
 
     "active_learning": {
-            "checkpoint": "train/active_learning/final_learning.pth",
+            "checkpoint": "base_learning.pth",
             "checkpoint_additional": ""
         }
 }

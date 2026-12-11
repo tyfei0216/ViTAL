@@ -12,7 +12,7 @@ The project supports:
 - Base training and active learning training with PyTorch Lightning (`scripts/train.py`)
 - Checkpoint evaluation/prediction (`scripts/test.py`)
 - Embedding export from trained checkpoints (`scripts/get_embed.py`)
-- Notebook-based dataset inspection, sequence grouping, transmembrane comparison, training, and tree export (`notebooks/`)
+- Notebook-based dataset inspection, sequence grouping, transmembrane comparison, training, tree export, and model interpretation (`notebooks/`)
 
 ## Installation
 
@@ -32,7 +32,7 @@ python -m pip install -r requirements-analysis.txt
 
 The environments support:
 
-- `esm3_workflows`: feature extraction, training, prediction, embedding export, `dataset.ipynb`, and `train.ipynb`
+- `esm3_workflows`: feature extraction, training, prediction, embedding export, `dataset.ipynb`, `train.ipynb`, and `interpretation.ipynb`
 - `scanpy_analysis`: `grouping.ipynb`, `Transmembrane_compare.ipynb`, `tree.ipynb`, and `MERL.ipynb`
 
 Run the optional embedding-generation cell in `tree.ipynb` using `esm3_workflows`, then switch to `scanpy_analysis` for clustering, or generate embeddings separately with `scripts/get_embed.py`. The analysis environment does not install the model inference dependencies.
@@ -68,6 +68,7 @@ ViTAL/
 │   ├── Transmembrane_compare.ipynb
 │   │                            # TM-segment similarity analysis
 │   ├── tree.ipynb              # Build Newick tree from embeddings + Table S1
+│   ├── interpretation.ipynb    # Per-residue attention and saliency analysis
 │   └── MERL.ipynb              # Reproduce multimodal evidence-ranked list
 ├── scripts/
 │   ├── esmc_feature.py         # FASTA -> ESMC token/features pickle
@@ -82,7 +83,8 @@ ViTAL/
 │   └── ioutils.py              # FASTA and CSV sequence IO helpers
 ├── train/
 │   ├── base_learning/config.json
-│   └── active_learning/config.json
+│   ├── active_learning/config.json
+│   └── interpretation/config.json  # Interpretation model architecture
 ├── examples/example.fasta       # Synthetic inputs for a small workflow check
 ├── docs/DATA_LAYOUT.md          # Expected local data and output directories
 ├── docs/KNOWN_ISSUES.md         # Remaining limitations and workarounds
@@ -177,6 +179,7 @@ Training/evaluation relies on `config.json` under an experiment folder. The exam
 
 - `train/base_learning/config.json`
 - `train/active_learning/config.json`
+- `train/interpretation/config.json`
 
 The command-line scripts resolve paths inside these configurations relative to the repository root, independently of the working directory. Explicit absolute paths in your own configurations are also supported. CLI input, output, experiment, and checkpoint arguments follow the usual working-directory conventions; `scripts/test.py` resolves its checkpoint filename within the selected experiment directory.
 
@@ -268,6 +271,7 @@ The example writes `models/vital/final_learning_Viruses.esmc.csv`. Preserve the 
 | --- | --- | --- | --- |
 | `dataset.ipynb` | `esm3_workflows` | Inspect serialized datasets and generate ESMC features from FASTA | `data/Viruses.esmc.pkl` |
 | `train.ipynb` | `esm3_workflows` | Review and launch base-learning and active-learning runs | Lightning logs and checkpoints at configured paths |
+| `interpretation.ipynb` | `esm3_workflows` | Compute per-residue attention and embedding-gradient saliency for known viroporins | Maps and M2 demonstration figure in `outputs/interpretation/` |
 | `grouping.ipynb` | `scanpy_analysis` | Combine MMseqs2 graph components, embedding distances, and HDBSCAN; refine Poxviridae labels | Alignment tables, grouping CSV/XLSX files, revised annotations |
 | `Transmembrane_compare.ipynb` | `scanpy_analysis` | Compare known and predicted viroporin TM fragments with curated ion-channel families | FASTA, MMseqs2, CSV, H5AD, and figure files |
 | `tree.ipynb` | `scanpy_analysis` | Build a host-aware hierarchical tree from ESM embeddings | `data/tree/tree.nwk` |
