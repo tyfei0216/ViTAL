@@ -69,31 +69,31 @@
             0.15
         ],
         "pos": [
-            "Archaea.pkl",
-            "Bacteria.pkl",
-            "Eukaryota.pkl",
-            "Viruses.pkl"
+            "data/base_learning/Archaea.pkl",
+            "data/base_learning/Bacteria.pkl",
+            "data/base_learning/Eukaryota.pkl",
+            "data/base_learning/Viruses.pkl"
         ],
         "neg": [
-            "negative.pkl"
+            "data/base_learning/negative.pkl"
         ],
         "test": [
-            "active_learning.pkl"
+            "data/active_learning/active_learning.pkl"
         ],
         "train_list": [
-            "R1.pkl",
-            "R2.pkl",
-            "R3.pkl",
-            "R4.pkl",
-            "R5.pkl"
+            "data/active_learning/R1.pkl",
+            "data/active_learning/R2.pkl",
+            "data/active_learning/R3.pkl",
+            "data/active_learning/R4.pkl",
+            "data/active_learning/R5.pkl"
         ],
         "train_list_require_mle":[true,true,true,true,true],
         "val_list": [ 
-            "R1.pkl",
-            "R2.pkl",
-            "R3.pkl",
-            "R4.pkl",
-            "R5.pkl"
+            "data/active_learning/R1.pkl",
+            "data/active_learning/R2.pkl",
+            "data/active_learning/R3.pkl",
+            "data/active_learning/R4.pkl",
+            "data/active_learning/R5.pkl"
         ],
         "val_list_require_mle":[true,true,true,true,true],
         "list_size":20,
@@ -331,7 +331,7 @@
     },
 
     "active_learning": {
-            "checkpoint": "base_learning.pth",
+            "checkpoint": "train/base_learning/base_learning.pth",
             "checkpoint_additional": ""
         }
 }

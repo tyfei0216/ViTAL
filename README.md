@@ -109,6 +109,7 @@ The ViTAL dataset release contains 29,828 annotated positive base-learning recor
 | `base_learning/Bacteria.pkl` | 3,959 | Bacterial ion-channel records |
 | `base_learning/Eukaryota.part01.pkl` through `Eukaryota.part04.pkl` | 25,396 | One eukaryotic ion-channel dataset distributed in four binary parts |
 | `base_learning/Viruses.pkl` | 263 | Viral ion-channel reference records |
+| `base_learning/known_viroporins.pkl` | 78 | Known-viroporin records for interpretation analysis |
 | `active_learning/active_learning.pkl` | 3,358 | Full active-learning pool corresponding to Table S1 |
 | `active_learning/R1.pkl` | 61 | Round 1 candidate records |
 | `active_learning/R2.pkl` | 57 | Round 2 candidate records |
@@ -116,7 +117,7 @@ The ViTAL dataset release contains 29,828 annotated positive base-learning recor
 | `active_learning/R4.pkl` | 58 | Round 4 candidate records |
 | `active_learning/R5.pkl` | 60 | Round 5 candidate records |
 
-The dataset files total approximately 7.15 GB. The four eukaryotic parts belong to a single pickle. The release includes `base_learning/SHA256SUMS` and `reconstruct_eukaryota.py` for that archive. The manuscript workbooks, negative base-learning samples, model checkpoints, and analysis intermediates are separate assets. Only deserialize pickle files from sources you trust.
+The dataset files total approximately 7.15 GB. The four eukaryotic parts belong to a single pickle. The release includes `base_learning/SHA256SUMS` and `reconstruct_eukaryota.py` for that archive. Download the Hub directories to `data/base_learning/` and `data/active_learning/`, and reconstruct `Eukaryota.pkl` in `data/base_learning/` before training. The manuscript workbooks, negative base-learning samples, model checkpoints, and analysis intermediates are separate assets. Only deserialize pickle files from sources you trust.
 
 ### Manuscript source data
 
@@ -277,7 +278,7 @@ The example writes `models/vital/final_learning_Viruses.esmc.csv`. Preserve the 
 | `tree.ipynb` | `scanpy_analysis` | Build a host-aware hierarchical tree from ESM embeddings | `data/tree/tree.nwk` |
 | `MERL.ipynb` | `scanpy_analysis` | Reproduce and validate the 295-candidate multimodal evidence-ranked list from Table S4 calcium traces, Table S5 viability measurements, and Table S6 annotations | Batch/candidate assay scores, reproduced Table S6 CSV/XLSX, analysis configuration, and validation results in `outputs/merl/` |
 
-Run notebooks from the repository root or the `notebooks/` directory. Each notebook begins with its inputs, workflow, environment, and output behavior. Cells that launch training, model inference, MMseqs2, or exports can overwrite existing artifacts. For `MERL.ipynb`, set `CA_PATH`, `VIABILITY_PATH`, and `REFERENCE_PATH` to the corresponding supplementary Excel files before running.
+Run notebooks from the repository root or the `notebooks/` directory. Each notebook begins with its inputs, workflow, environment, and output behavior. Cells that launch training, model inference, MMseqs2, or exports can overwrite existing artifacts. For `MERL.ipynb`, set `CA_PATH`, `VIABILITY_PATH`, and `REFERENCE_PATH` to the corresponding supplementary Excel files before running. The interpretation workflow supports the legacy attention API in ESM 3.1–3.3 and explicitly disables Flash Attention so it can retain per-head weights.
 
 The example training configurations fit all labeled samples and reuse some samples for validation; their validation metrics are training diagnostics rather than held-out performance estimates. For independent evaluation, prepare disjoint training/evaluation data and separate active-learning lists. Also note that configuration dictionaries displayed in `train.ipynb` are not written to disk: edit the experiment's `config.json` before launching its training cell. Review [known issues and workarounds](docs/KNOWN_ISSUES.md) for remaining evaluation and external-asset notes.
 

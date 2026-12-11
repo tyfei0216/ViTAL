@@ -64,16 +64,16 @@
             0.15
         ],
         "pos": [
-            "Archaea.pkl",
-            "Bacteria.pkl",
-            "Eukaryota.pkl",
-            "Viruses.pkl"
+            "data/base_learning/Archaea.pkl",
+            "data/base_learning/Bacteria.pkl",
+            "data/base_learning/Eukaryota.pkl",
+            "data/base_learning/Viruses.pkl"
         ],
         "neg": [
-            "negative.pkl"
+            "data/base_learning/negative.pkl"
         ],
         "test": [
-            "active_learning.pkl"
+            "data/active_learning/active_learning.pkl"
         ],
         "required_labels": [
             "Voltage-gated",

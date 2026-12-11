@@ -12,7 +12,8 @@
 - Pass condensed pairwise distances to the linkage routine in `notebooks/tree.ipynb` and preserve the existing iTOL display branch lengths.
 - Align notebook kernels with `esm3_workflows` and `scanpy_analysis`. Use the notebook kernel's PATH to locate MMseqs2 instead of assuming a named fallback environment.
 - Update `notebooks/MERL.ipynb` terminology to `IonImbalanceScore`, `MembranePerturbationScore`, and `OligomericStructureScore` while preserving version 4 Table S6 headers on validation and export.
-- Add a portable `notebooks/interpretation.ipynb` workflow using `train/interpretation/` model assets and writing attention/saliency maps and the M2 figure to `outputs/interpretation/`.
+- Add a portable `notebooks/interpretation.ipynb` workflow using `train/interpretation/` model assets and writing attention/saliency maps and the M2 figure to `outputs/interpretation/`. Disable Flash Attention for inspectable weights and support the legacy attention API in ESM 3.1–3.3.
+- Align base/active-learning configuration paths with the `data/base_learning/` and `data/active_learning/` dataset layout and the local base-learning checkpoint.
 - Document the public final model at [tyfei216/ViTAL](https://huggingface.co/tyfei216/ViTAL), including a fixed download revision, SHA-256 checksum, architecture configuration, and prediction/embedding commands for `final_learning.pth`.
 - Add the version-specific Zenodo DOI to the software citation metadata.
 - Add the directly imported `matplotlib` dependency to the ESM/training environment requirements.

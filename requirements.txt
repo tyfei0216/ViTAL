@@ -11,7 +11,7 @@ torchmetrics>=1.4
 # The project uses two environments because the esm3 package and scanpy
 # currently conflict during installation, so ESM/ESMC workflows are kept
 # separate from scanpy-based analysis notebooks.
-esm>=3.1
+esm>=3.1,<3.4
 attrs>=23.2
 tensorboard>=2.17
 tqdm>=4.66

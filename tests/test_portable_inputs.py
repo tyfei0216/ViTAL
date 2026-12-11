@@ -86,7 +86,29 @@ class ConfigPathTests(unittest.TestCase):
         finally:
             os.chdir(previous_directory)
         self.assertEqual(
-            config["dataset"]["pos"], [str(REPO_ROOT / "data/base_learning/positive.pkl")]
+            config["dataset"]["pos"],
+            [
+                str(REPO_ROOT / f"data/base_learning/{name}.pkl")
+                for name in ("Archaea", "Bacteria", "Eukaryota", "Viruses")
+            ],
+        )
+
+    def test_active_learning_config_resolves_released_dataset_layout(self):
+        config = ioutils.loadConfig(REPO_ROOT / "train/active_learning/config.json")
+        expected_rounds = [
+            str(REPO_ROOT / f"data/active_learning/R{round_number}.pkl")
+            for round_number in range(1, 6)
+        ]
+
+        self.assertEqual(config["dataset"]["train_list"], expected_rounds)
+        self.assertEqual(config["dataset"]["val_list"], expected_rounds)
+        self.assertEqual(
+            config["dataset"]["test"],
+            [str(REPO_ROOT / "data/active_learning/active_learning.pkl")],
+        )
+        self.assertEqual(
+            config["active_learning"]["checkpoint"],
+            str(REPO_ROOT / "train/base_learning/base_learning.pth"),
         )
 
 
